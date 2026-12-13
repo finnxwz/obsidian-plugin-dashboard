@@ -55,7 +55,7 @@ export function Header({
             >
               <ObsidianLogo className="h-6 w-6 shrink-0 transition-transform duration-150 group-hover:scale-105" />
               <span className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[16px]">
-                Obsidian Plugin Dashboard
+                Obsidian Plugins Admin Dashboard
               </span>
             </button>
             <span className="hidden text-xs font-medium text-[var(--text-tertiary)] sm:inline">
