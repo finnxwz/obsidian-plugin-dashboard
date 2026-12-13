@@ -1,0 +1,1159 @@
+{
+  "generatedAt": "2026-12-13T18:23:08.219Z",
+  "sourceCommit": "248eb3fb823efbd81445a3913bc6a7093b7d466f",
+  "githubUsername": "finnxwz",
+  "plugins": [
+    {
+      "id": "notemoji",
+      "name": "Notemoji",
+      "author": "Finn-Christopher Krause",
+      "description": "Assign emoji icons to notes and folders in the file explorer to make your vault feel a little cozier.",
+      "repo": "finnxwz/notemoji",
+      "firstSeen": "2026-10-18"
+    },
+    {
+      "id": "cloudboard",
+      "name": "Cloudboard",
+      "author": "Finn-Christopher Krause",
+      "description": "Create Pinterest-style image boards with local and online images, without requiring the use of Obsidian Canvas.",
+      "repo": "finnxwz/cloudboard",
+      "firstSeen": "2026-11-02"
+    },
+    {
+      "id": "tidytasks",
+      "name": "TidyTasks",
+      "author": "Finn-Christopher Krause",
+      "description": "Automatically move completed tasks to the bottom of each Markdown task list, keeping subtasks attached and surrounding text in place.",
+      "repo": "finnxwz/tidytasks",
+      "firstSeen": "2026-10-13"
+    },
+    {
+      "id": "mediahide",
+      "name": "Mediahide",
+      "author": "Finn-Christopher Krause",
+      "description": "Automatically hide photos and other media in the file explorer, toggleable anytime.",
+      "repo": "finnxwz/mediahide",
+      "firstSeen": "2026-11-29"
+    }
+  ],
+  "ecosystem": {
+    "tidytasks": {
+      "rank": 9092,
+      "totalPlugins": 11597,
+      "percentile": 78.4,
+      "nextRank": 9076,
+      "downloadsToNextRank": 1,
+      "nextRankPluginName": "Writing Better"
+    },
+    "notemoji": {
+      "rank": 7239,
+      "totalPlugins": 11597,
+      "percentile": 62.4,
+      "nextRank": 7227,
+      "downloadsToNextRank": 1,
+      "nextRankPluginName": "Zoxide Notes"
+    },
+    "cloudboard": {
+      "rank": 8835,
+      "totalPlugins": 11597,
+      "percentile": 76.2,
+      "nextRank": 8820,
+      "downloadsToNextRank": 1,
+      "nextRankPluginName": "Whiteboat"
+    },
+    "mediahide": {
+      "rank": 9374,
+      "totalPlugins": 11597,
+      "percentile": 80.8,
+      "nextRank": 9353,
+      "downloadsToNextRank": 1,
+      "nextRankPluginName": "Vault Validator"
+    }
+  },
+  "portfolioRankEquivalent": {
+    "rank": 5718,
+    "totalPlugins": 11597,
+    "percentile": 49.3,
+    "nextRank": 5715,
+    "downloadsToNextRank": 1,
+    "nextRankPluginName": "Student Repo"
+  },
+  "history": [
+    {
+      "date": "2026-10-13",
+      "totalPlugins": 8800,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 1,
+          "rank": 8786
+        }
+      }
+    },
+    {
+      "date": "2026-10-14",
+      "totalPlugins": 8876,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 10,
+          "rank": 8787
+        }
+      }
+    },
+    {
+      "date": "2026-10-15",
+      "totalPlugins": 8954,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 10,
+          "rank": 8844
+        }
+      }
+    },
+    {
+      "date": "2026-10-16",
+      "totalPlugins": 9017,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 11,
+          "rank": 8889
+        }
+      }
+    },
+    {
+      "date": "2026-10-17",
+      "totalPlugins": 8976,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 15,
+          "rank": 8808
+        }
+      }
+    },
+    {
+      "date": "2026-10-18",
+      "totalPlugins": 9063,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 16,
+          "rank": 8862
+        },
+        "notemoji": {
+          "downloads": 1,
+          "rank": 9046
+        }
+      }
+    },
+    {
+      "date": "2026-10-19",
+      "totalPlugins": 9116,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 22,
+          "rank": 8818
+        },
+        "notemoji": {
+          "downloads": 17,
+          "rank": 8909
+        }
+      }
+    },
+    {
+      "date": "2026-10-20",
+      "totalPlugins": 9178,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 30,
+          "rank": 8753
+        },
+        "notemoji": {
+          "downloads": 29,
+          "rank": 8768
+        }
+      }
+    },
+    {
+      "date": "2026-10-21",
+      "totalPlugins": 9235,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 35,
+          "rank": 8741
+        },
+        "notemoji": {
+          "downloads": 30,
+          "rank": 8806
+        }
+      }
+    },
+    {
+      "date": "2026-10-22",
+      "totalPlugins": 9293,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 37,
+          "rank": 8759
+        },
+        "notemoji": {
+          "downloads": 35,
+          "rank": 8783
+        }
+      }
+    },
+    {
+      "date": "2026-10-23",
+      "totalPlugins": 9325,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 41,
+          "rank": 8747
+        },
+        "notemoji": {
+          "downloads": 39,
+          "rank": 8770
+        }
+      }
+    },
+    {
+      "date": "2026-10-24",
+      "totalPlugins": 9383,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 42,
+          "rank": 8799
+        },
+        "notemoji": {
+          "downloads": 41,
+          "rank": 8815
+        }
+      }
+    },
+    {
+      "date": "2026-10-25",
+      "totalPlugins": 9425,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 43,
+          "rank": 8817
+        },
+        "notemoji": {
+          "downloads": 43,
+          "rank": 8817
+        }
+      }
+    },
+    {
+      "date": "2026-10-26",
+      "totalPlugins": 9479,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 46,
+          "rank": 8809
+        },
+        "notemoji": {
+          "downloads": 48,
+          "rank": 8779
+        }
+      }
+    },
+    {
+      "date": "2026-10-27",
+      "totalPlugins": 9521,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 46,
+          "rank": 8848
+        },
+        "notemoji": {
+          "downloads": 53,
+          "rank": 8732
+        }
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "totalPlugins": 9554,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 46,
+          "rank": 8893
+        },
+        "notemoji": {
+          "downloads": 56,
+          "rank": 8732
+        }
+      }
+    },
+    {
+      "date": "2026-10-29",
+      "totalPlugins": 9606,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 47,
+          "rank": 8920
+        },
+        "notemoji": {
+          "downloads": 57,
+          "rank": 8758
+        }
+      }
+    },
+    {
+      "date": "2026-10-30",
+      "totalPlugins": 9558,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 60,
+          "rank": 8645
+        },
+        "notemoji": {
+          "downloads": 60,
+          "rank": 8645
+        }
+      }
+    },
+    {
+      "date": "2026-10-31",
+      "totalPlugins": 9713,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 67,
+          "rank": 8654
+        },
+        "notemoji": {
+          "downloads": 76,
+          "rank": 8451
+        }
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "totalPlugins": 9752,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 67,
+          "rank": 8680
+        },
+        "notemoji": {
+          "downloads": 77,
+          "rank": 8459
+        }
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "totalPlugins": 9808,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 70,
+          "rank": 8651
+        },
+        "notemoji": {
+          "downloads": 78,
+          "rank": 8486
+        },
+        "cloudboard": {
+          "downloads": 12,
+          "rank": 9739
+        }
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "totalPlugins": 9848,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 76,
+          "rank": 8602
+        },
+        "notemoji": {
+          "downloads": 86,
+          "rank": 8404
+        },
+        "cloudboard": {
+          "downloads": 27,
+          "rank": 9549
+        }
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "totalPlugins": 9884,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 76,
+          "rank": 8647
+        },
+        "notemoji": {
+          "downloads": 87,
+          "rank": 8425
+        },
+        "cloudboard": {
+          "downloads": 31,
+          "rank": 9516
+        }
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "totalPlugins": 9948,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 76,
+          "rank": 8685
+        },
+        "notemoji": {
+          "downloads": 90,
+          "rank": 8406
+        },
+        "cloudboard": {
+          "downloads": 38,
+          "rank": 9418
+        }
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "totalPlugins": 9997,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 76,
+          "rank": 8705
+        },
+        "notemoji": {
+          "downloads": 90,
+          "rank": 8433
+        },
+        "cloudboard": {
+          "downloads": 42,
+          "rank": 9376
+        }
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "totalPlugins": 10042,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 76,
+          "rank": 8726
+        },
+        "notemoji": {
+          "downloads": 91,
+          "rank": 8435
+        },
+        "cloudboard": {
+          "downloads": 43,
+          "rank": 9380
+        }
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "totalPlugins": 10082,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 77,
+          "rank": 8730
+        },
+        "notemoji": {
+          "downloads": 91,
+          "rank": 8460
+        },
+        "cloudboard": {
+          "downloads": 46,
+          "rank": 9354
+        }
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "totalPlugins": 10134,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 78,
+          "rank": 8753
+        },
+        "notemoji": {
+          "downloads": 94,
+          "rank": 8447
+        },
+        "cloudboard": {
+          "downloads": 47,
+          "rank": 9385
+        }
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "totalPlugins": 10196,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 79,
+          "rank": 8764
+        },
+        "notemoji": {
+          "downloads": 94,
+          "rank": 8465
+        },
+        "cloudboard": {
+          "downloads": 48,
+          "rank": 9411
+        }
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "totalPlugins": 10224,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 83,
+          "rank": 8733
+        },
+        "notemoji": {
+          "downloads": 97,
+          "rank": 8460
+        },
+        "cloudboard": {
+          "downloads": 51,
+          "rank": 9414
+        }
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "totalPlugins": 10255,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 84,
+          "rank": 8770
+        },
+        "notemoji": {
+          "downloads": 99,
+          "rank": 8473
+        },
+        "cloudboard": {
+          "downloads": 53,
+          "rank": 9425
+        }
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "totalPlugins": 10307,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 84,
+          "rank": 8809
+        },
+        "notemoji": {
+          "downloads": 102,
+          "rank": 8466
+        },
+        "cloudboard": {
+          "downloads": 57,
+          "rank": 9395
+        }
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "totalPlugins": 10353,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 84,
+          "rank": 8827
+        },
+        "notemoji": {
+          "downloads": 105,
+          "rank": 8438
+        },
+        "cloudboard": {
+          "downloads": 58,
+          "rank": 9395
+        }
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "totalPlugins": 10417,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 84,
+          "rank": 8849
+        },
+        "notemoji": {
+          "downloads": 107,
+          "rank": 8421
+        },
+        "cloudboard": {
+          "downloads": 59,
+          "rank": 9401
+        }
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "totalPlugins": 10442,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 86,
+          "rank": 8836
+        },
+        "notemoji": {
+          "downloads": 111,
+          "rank": 8355
+        },
+        "cloudboard": {
+          "downloads": 61,
+          "rank": 9380
+        }
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "totalPlugins": 10499,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 89,
+          "rank": 8811
+        },
+        "notemoji": {
+          "downloads": 118,
+          "rank": 8276
+        },
+        "cloudboard": {
+          "downloads": 61,
+          "rank": 9420
+        }
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "totalPlugins": 10535,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 89,
+          "rank": 8864
+        },
+        "notemoji": {
+          "downloads": 124,
+          "rank": 8221
+        },
+        "cloudboard": {
+          "downloads": 64,
+          "rank": 9393
+        }
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "totalPlugins": 10571,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 92,
+          "rank": 8827
+        },
+        "notemoji": {
+          "downloads": 125,
+          "rank": 8236
+        },
+        "cloudboard": {
+          "downloads": 64,
+          "rank": 9423
+        }
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "totalPlugins": 10615,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 92,
+          "rank": 8861
+        },
+        "notemoji": {
+          "downloads": 128,
+          "rank": 8232
+        },
+        "cloudboard": {
+          "downloads": 66,
+          "rank": 9431
+        }
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "totalPlugins": 10658,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 92,
+          "rank": 8890
+        },
+        "notemoji": {
+          "downloads": 130,
+          "rank": 8219
+        },
+        "cloudboard": {
+          "downloads": 66,
+          "rank": 9453
+        }
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "totalPlugins": 10697,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 92,
+          "rank": 8907
+        },
+        "notemoji": {
+          "downloads": 131,
+          "rank": 8216
+        },
+        "cloudboard": {
+          "downloads": 68,
+          "rank": 9430
+        }
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "totalPlugins": 10737,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 93,
+          "rank": 8910
+        },
+        "notemoji": {
+          "downloads": 138,
+          "rank": 8124
+        },
+        "cloudboard": {
+          "downloads": 70,
+          "rank": 9421
+        }
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "totalPlugins": 10807,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 94,
+          "rank": 8917
+        },
+        "notemoji": {
+          "downloads": 142,
+          "rank": 8083
+        },
+        "cloudboard": {
+          "downloads": 73,
+          "rank": 9393
+        }
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "totalPlugins": 10859,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 94,
+          "rank": 8938
+        },
+        "notemoji": {
+          "downloads": 143,
+          "rank": 8103
+        },
+        "cloudboard": {
+          "downloads": 76,
+          "rank": 9335
+        }
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "totalPlugins": 10901,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 94,
+          "rank": 8960
+        },
+        "notemoji": {
+          "downloads": 144,
+          "rank": 8104
+        },
+        "cloudboard": {
+          "downloads": 80,
+          "rank": 9271
+        }
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "totalPlugins": 10955,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 96,
+          "rank": 8950
+        },
+        "notemoji": {
+          "downloads": 147,
+          "rank": 8090
+        },
+        "cloudboard": {
+          "downloads": 82,
+          "rank": 9249
+        }
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "totalPlugins": 10996,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 96,
+          "rank": 8968
+        },
+        "notemoji": {
+          "downloads": 151,
+          "rank": 8047
+        },
+        "cloudboard": {
+          "downloads": 82,
+          "rank": 9266
+        }
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "totalPlugins": 11035,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 97,
+          "rank": 8967
+        },
+        "notemoji": {
+          "downloads": 154,
+          "rank": 8027
+        },
+        "cloudboard": {
+          "downloads": 83,
+          "rank": 9267
+        },
+        "mediahide": {
+          "downloads": 4,
+          "rank": 11014
+        }
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "totalPlugins": 11077,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 98,
+          "rank": 8980
+        },
+        "notemoji": {
+          "downloads": 156,
+          "rank": 8018
+        },
+        "cloudboard": {
+          "downloads": 84,
+          "rank": 9261
+        },
+        "mediahide": {
+          "downloads": 26,
+          "rank": 10788
+        }
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "totalPlugins": 11019,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 98,
+          "rank": 8914
+        },
+        "notemoji": {
+          "downloads": 157,
+          "rank": 7932
+        },
+        "cloudboard": {
+          "downloads": 84,
+          "rank": 9209
+        },
+        "mediahide": {
+          "downloads": 38,
+          "rank": 10379
+        }
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "totalPlugins": 11074,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 99,
+          "rank": 8940
+        },
+        "notemoji": {
+          "downloads": 159,
+          "rank": 7935
+        },
+        "cloudboard": {
+          "downloads": 85,
+          "rank": 9224
+        },
+        "mediahide": {
+          "downloads": 47,
+          "rank": 10125
+        }
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "totalPlugins": 11120,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 100,
+          "rank": 8952
+        },
+        "notemoji": {
+          "downloads": 168,
+          "rank": 7835
+        },
+        "cloudboard": {
+          "downloads": 87,
+          "rank": 9225
+        },
+        "mediahide": {
+          "downloads": 50,
+          "rank": 10099
+        }
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "totalPlugins": 11167,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 100,
+          "rank": 9019
+        },
+        "notemoji": {
+          "downloads": 179,
+          "rank": 7754
+        },
+        "cloudboard": {
+          "downloads": 90,
+          "rank": 9239
+        },
+        "mediahide": {
+          "downloads": 56,
+          "rank": 10023
+        }
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "totalPlugins": 11220,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 103,
+          "rank": 9026
+        },
+        "notemoji": {
+          "downloads": 189,
+          "rank": 7670
+        },
+        "cloudboard": {
+          "downloads": 92,
+          "rank": 9251
+        },
+        "mediahide": {
+          "downloads": 61,
+          "rank": 9963
+        }
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "totalPlugins": 11256,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 104,
+          "rank": 9028
+        },
+        "notemoji": {
+          "downloads": 198,
+          "rank": 7593
+        },
+        "cloudboard": {
+          "downloads": 92,
+          "rank": 9280
+        },
+        "mediahide": {
+          "downloads": 65,
+          "rank": 9900
+        }
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "totalPlugins": 11312,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 104,
+          "rank": 9073
+        },
+        "notemoji": {
+          "downloads": 207,
+          "rank": 7534
+        },
+        "cloudboard": {
+          "downloads": 95,
+          "rank": 9253
+        },
+        "mediahide": {
+          "downloads": 71,
+          "rank": 9816
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "totalPlugins": 11383,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 105,
+          "rank": 9094
+        },
+        "notemoji": {
+          "downloads": 214,
+          "rank": 7501
+        },
+        "cloudboard": {
+          "downloads": 95,
+          "rank": 9294
+        },
+        "mediahide": {
+          "downloads": 77,
+          "rank": 9702
+        }
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "totalPlugins": 11427,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 108,
+          "rank": 9100
+        },
+        "notemoji": {
+          "downloads": 225,
+          "rank": 7417
+        },
+        "cloudboard": {
+          "downloads": 100,
+          "rank": 9264
+        },
+        "mediahide": {
+          "downloads": 89,
+          "rank": 9488
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "totalPlugins": 11451,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 112,
+          "rank": 9038
+        },
+        "notemoji": {
+          "downloads": 231,
+          "rank": 7381
+        },
+        "cloudboard": {
+          "downloads": 102,
+          "rank": 9243
+        },
+        "mediahide": {
+          "downloads": 89,
+          "rank": 9512
+        }
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "totalPlugins": 11490,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 112,
+          "rank": 9087
+        },
+        "notemoji": {
+          "downloads": 240,
+          "rank": 7334
+        },
+        "cloudboard": {
+          "downloads": 113,
+          "rank": 9059
+        },
+        "mediahide": {
+          "downloads": 93,
+          "rank": 9452
+        }
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "totalPlugins": 11537,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 113,
+          "rank": 9105
+        },
+        "notemoji": {
+          "downloads": 246,
+          "rank": 7302
+        },
+        "cloudboard": {
+          "downloads": 122,
+          "rank": 8925
+        },
+        "mediahide": {
+          "downloads": 96,
+          "rank": 9431
+        }
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "totalPlugins": 11597,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 115,
+          "rank": 9092
+        },
+        "notemoji": {
+          "downloads": 254,
+          "rank": 7239
+        },
+        "cloudboard": {
+          "downloads": 128,
+          "rank": 8835
+        },
+        "mediahide": {
+          "downloads": 100,
+          "rank": 9374
+        }
+      }
+    }
+  ]
+}

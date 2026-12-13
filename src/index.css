@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #ffffff;
+  --bg-subtle: #f6f8fa;
+  --bg-hover: #f0f3f6;
+  --bg-elevated: #ffffff;
+  --border-default: #d0d7de;
+  --border-subtle: #e6ebf1;
+
+  --text-primary: #1f2328;
+  --text-secondary: #59636e;
+  --text-tertiary: #7d8590;
+
+  --accent-gain: #00a86b;
+  --accent-gain-soft: rgba(0, 168, 107, 0.1);
+  --accent-loss: #d9383a;
+  --accent-loss-soft: rgba(217, 56, 58, 0.1);
+  --accent-obsidian: #7c3aed;
+
+  --heatmap-0: #ebedf0;
+  --heatmap-1: #9be9c8;
+  --heatmap-2: #40c993;
+  --heatmap-3: #13a86d;
+  --heatmap-4: #066e46;
+
+  --chart-grid: #edf1f5;
+  --chart-crosshair: #afb8c1;
+  --shadow-popover: 0 8px 24px rgba(31, 35, 40, 0.08), 0 1px 3px rgba(31, 35, 40, 0.06);
+}
+
+.dark {
+  --bg-canvas: #0d1117;
+  --bg-subtle: #161b22;
+  --bg-hover: #1c222b;
+  --bg-elevated: #161b22;
+  --border-default: #30363d;
+  --border-subtle: #21262d;
+
+  --text-primary: #f0f6fc;
+  --text-secondary: #8b949e;
+  --text-tertiary: #6e7681;
+
+  --accent-gain: #22c55e;
+  --accent-gain-soft: rgba(34, 197, 94, 0.14);
+  --accent-loss: #f87171;
+  --accent-loss-soft: rgba(248, 113, 113, 0.14);
+  --accent-obsidian: #a78bfa;
+
+  --heatmap-0: #161b22;
+  --heatmap-1: #0e4429;
+  --heatmap-2: #006d32;
+  --heatmap-3: #26a641;
+  --heatmap-4: #39d353;
+
+  --chart-grid: #1e242c;
+  --chart-crosshair: #484f58;
+  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  html {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

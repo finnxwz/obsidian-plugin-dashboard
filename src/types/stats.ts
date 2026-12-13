@@ -1,0 +1,152 @@
+export interface PluginMeta {
+  id: string;
+  name: string;
+  author: string;
+  description: string;
+  repo: string;
+  firstSeen: string;
+}
+
+export interface DailyPluginEntry {
+  downloads: number;
+  rank: number | null;
+}
+
+export interface DailySnapshot {
+  date: string; // YYYY-MM-DD
+  totalPlugins: number;
+  plugins: Record<string, DailyPluginEntry>;
+}
+
+export interface EcosystemGap {
+  rank: number;
+  totalPlugins: number;
+  percentile: number;
+  nextRank: number | null;
+  downloadsToNextRank: number | null;
+  nextRankPluginName?: string | null;
+}
+
+export interface HistoryDataset {
+  generatedAt: string;
+  sourceCommit: string | null;
+  githubUsername: string;
+  plugins: PluginMeta[];
+  ecosystem: Record<string, EcosystemGap>;
+  portfolioRankEquivalent: EcosystemGap | null;
+  history: DailySnapshot[];
+}
+
+export type TimeframeKey = '7d' | '30d' | '90d' | '1y' | 'all';
+export type ChartMode = 'cumulative' | 'daily' | 'launch';
+export type SelectedScope = 'all' | string;
+
+export interface LiveStatus {
+  state: 'loading' | 'syncing' | 'live' | 'snapshot' | 'error';
+  syncedAt: string | null;
+  latestDate: string | null;
+  message?: string;
+}
+
+export interface DailySeriesPoint {
+  date: string;
+  downloads: number;
+  dailyDelta: number;
+  rollingAvg7d: number;
+  rank: number | null;
+  totalPlugins: number;
+}
+
+export interface LaunchSeries {
+  pluginId: string;
+  name: string;
+  color: string;
+  firstSeen: string;
+  currentDownloads: number;
+  points: Array<{
+    dayIndex: number;
+    date: string;
+    downloads: number;
+  }>;
+}
+
+export interface PortfolioPluginSummary {
+  meta: PluginMeta;
+  color: string;
+  currentDownloads: number;
+  sharePct: number;
+  periodDelta: number;
+  periodGrowthPct: number | null;
+  avgPerDay30d: number;
+  rank: number | null;
+  rankChangeSinceStart: number | null;
+  percentile: number | null;
+  sparkline: number[];
+}
+
+export interface MilestoneInfo {
+  currentDownloads: number;
+  previousMilestone: number;
+  nextMilestone: number;
+  progressPct: number;
+  remaining: number;
+  estimatedDate: string | null;
+  estimatedDaysLeft: number | null;
+  achieved: Array<{
+    value: number;
+    date: string;
+  }>;
+}
+
+export interface WeekdayBucket {
+  weekdayIndex: number; // 0 = Mo ... 6 = So
+  label: string;
+  shortLabel: string;
+  averageDownloads: number;
+  totalDownloads: number;
+  sampleDays: number;
+  isPeak: boolean;
+}
+
+export interface HeatmapDay {
+  date: string;
+  delta: number;
+  cumulative: number;
+  level: 0 | 1 | 2 | 3 | 4;
+  weekdayIndex: number; // 0 = Mo ... 6 = So
+  inScope: boolean;
+}
+
+export interface DashboardAnalytics {
+  scope: SelectedScope;
+  activePlugin: PluginMeta | null;
+  timeframe: TimeframeKey;
+  timeframeLabel: string;
+  fullSeries: DailySeriesPoint[];
+  filteredSeries: DailySeriesPoint[];
+  currentDownloads: number;
+  periodStartDownloads: number;
+  periodDelta: number;
+  periodGrowthPct: number | null;
+  avgPerDayPeriod: number;
+  avgPerDay30d: number;
+  paceMinutesPerDownload: number | null;
+  currentStreakDays: number;
+  bestDay: { date: string; delta: number } | null;
+  bestWeek: { startDate: string; endDate: string; total: number } | null;
+  momentum: {
+    last7d: number;
+    prev7d: number;
+    changePct: number | null;
+    available: boolean;
+  };
+  ecosystem: EcosystemGap | null;
+  rankChangeSinceStart: number | null;
+  rankHistory: Array<{ date: string; rank: number; totalPlugins: number }>;
+  milestones: MilestoneInfo;
+  portfolioSummary: PortfolioPluginSummary[];
+  launchSeries: LaunchSeries[];
+  heatmapDays: HeatmapDay[];
+  weekdays: WeekdayBucket[];
+  activeDaysCount: number;
+}

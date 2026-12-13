@@ -1,0 +1,226 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityPatterns } from './components/ActivityPatterns';
+import { DashboardSkeleton, ErrorPanel } from './components/DashboardSkeleton';
+import { EcosystemMilestonesPanel } from './components/EcosystemMilestonesPanel';
+import { Header } from './components/Header';
+import { HeroChart } from './components/HeroChart';
+import { MetricStrip } from './components/MetricStrip';
+import { PortfolioTable } from './components/PortfolioTable';
+import { RankTrendPanel } from './components/RankTrendPanel';
+import { useTheme } from './hooks/useTheme';
+import type {
+  ChartMode,
+  HistoryDataset,
+  LiveStatus,
+  SelectedScope,
+  TimeframeKey,
+} from './types/stats';
+import { computeDashboardAnalytics } from './utils/analytics';
+import { formatDateFull } from './utils/format';
+import { loadStaticHistory, mergeLiveObsidianStats } from './utils/liveSync';
+
+export function App() {
+  const { isDark, toggleTheme } = useTheme();
+  const [dataset, setDataset] = useState<HistoryDataset | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedScope, setSelectedScope] = useState<SelectedScope>('all');
+  const [timeframe, setTimeframe] = useState<TimeframeKey>('all');
+  const [chartMode, setChartMode] = useState<ChartMode>('cumulative');
+  const [liveStatus, setLiveStatus] = useState<LiveStatus>({
+    state: 'loading',
+    syncedAt: null,
+    latestDate: null,
+  });
+
+  const baseDatasetRef = useRef<HistoryDataset | null>(null);
+  const syncAbortRef = useRef<AbortController | null>(null);
+
+  const runLiveSync = useCallback(async (sourceData: HistoryDataset) => {
+    syncAbortRef.current?.abort();
+    const controller = new AbortController();
+    syncAbortRef.current = controller;
+
+    const latestSnapshotDate =
+      sourceData.history[sourceData.history.length - 1]?.date ?? null;
+
+    setLiveStatus({
+      state: 'syncing',
+      syncedAt: null,
+      latestDate: latestSnapshotDate,
+      message: 'Prüfe aktuelle Zahlen von obsidianmd/obsidian-releases …',
+    });
+
+    try {
+      const { dataset: merged, syncedAt } = await mergeLiveObsidianStats(
+        sourceData,
+        controller.signal
+      );
+      if (controller.signal.aborted) return;
+      setDataset(merged);
+      setLiveStatus({
+        state: 'live',
+        syncedAt,
+        latestDate: merged.history[merged.history.length - 1]?.date ?? latestSnapshotDate,
+        message: 'Live abgeglichen mit obsidianmd/obsidian-releases',
+      });
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setLiveStatus({
+        state: 'snapshot',
+        syncedAt: null,
+        latestDate: latestSnapshotDate,
+        message:
+          err instanceof Error
+            ? `Fallback auf letzten täglichen Snapshot (${err.message})`
+            : 'Fallback auf letzten täglichen Snapshot',
+      });
+    }
+  }, []);
+
+  const loadAllData = useCallback(async () => {
+    setLoadError(null);
+    setLiveStatus({ state: 'loading', syncedAt: null, latestDate: null });
+    try {
+      const staticData = await loadStaticHistory();
+      baseDatasetRef.current = staticData;
+      setDataset(staticData);
+      void runLiveSync(staticData);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error
+          ? err.message
+          : 'Unbekannter Fehler beim Laden der Plugin-Statistiken.'
+      );
+      setLiveStatus({ state: 'error', syncedAt: null, latestDate: null });
+    }
+  }, [runLiveSync]);
+
+  useEffect(() => {
+    void loadAllData();
+    return () => {
+      syncAbortRef.current?.abort();
+    };
+  }, [loadAllData]);
+
+  // Escape resets individual plugin filter back to portfolio overview
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedScope !== 'all') {
+        setSelectedScope('all');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedScope]);
+
+  const analytics = useMemo(() => {
+    if (!dataset) return null;
+    return computeDashboardAnalytics(dataset, selectedScope, timeframe, isDark);
+  }, [dataset, selectedScope, timeframe, isDark]);
+
+  const totalPortfolioDownloads = useMemo(() => {
+    if (!analytics) return 0;
+    return analytics.portfolioSummary.reduce((sum, p) => sum + p.currentDownloads, 0);
+  }, [analytics]);
+
+  const handleManualRefresh = () => {
+    if (baseDatasetRef.current) {
+      void runLiveSync(baseDatasetRef.current);
+    } else {
+      void loadAllData();
+    }
+  };
+
+  if (loadError && !dataset) {
+    return <ErrorPanel message={loadError} onRetry={loadAllData} />;
+  }
+
+  if (!dataset || !analytics) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-canvas)]">
+        <div className="h-[97px] border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]" />
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  const latestSnapshotDate =
+    dataset.history[dataset.history.length - 1]?.date ?? null;
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Header
+        githubUsername={dataset.githubUsername}
+        plugins={analytics.portfolioSummary}
+        totalDownloads={totalPortfolioDownloads}
+        selectedScope={selectedScope}
+        onSelectScope={setSelectedScope}
+        liveStatus={liveStatus}
+        onRefreshLive={handleManualRefresh}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+      />
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        {/* TIER 1: Trade Republic Interactive Hero Stage */}
+        <HeroChart
+          analytics={analytics}
+          timeframe={timeframe}
+          onChangeTimeframe={setTimeframe}
+          chartMode={chartMode}
+          onChangeChartMode={setChartMode}
+        />
+
+        {/* TIER 2: Clean Hairline Supporting Metrics Strip */}
+        <MetricStrip analytics={analytics} />
+
+        {/* TIER 3: Asymmetric Analytical Split (Portfolio/Rank History + Ecosystem & Milestones) */}
+        <section
+          aria-label="Portfolio und Ökosystem"
+          className="grid grid-cols-1 gap-6 py-8 lg:grid-cols-12"
+        >
+          <div className="lg:col-span-7">
+            {analytics.activePlugin ? (
+              <RankTrendPanel analytics={analytics} />
+            ) : (
+              <PortfolioTable
+                plugins={analytics.portfolioSummary}
+                timeframeLabel={analytics.timeframeLabel}
+                onSelectPlugin={(id) => setSelectedScope(id)}
+              />
+            )}
+          </div>
+
+          <div className="lg:col-span-5">
+            <EcosystemMilestonesPanel analytics={analytics} />
+          </div>
+        </section>
+
+        {/* TIER 4: Activity Heatmap & Weekday Pattern */}
+        <ActivityPatterns analytics={analytics} />
+
+        {/* Quiet minimal footer */}
+        <footer className="mt-12 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-tertiary)] sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            Datenquelle:{' '}
+            <a
+              href="https://github.com/obsidianmd/obsidian-releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[var(--border-default)] underline-offset-2 transition-colors hover:text-[var(--text-primary)]"
+            >
+              obsidianmd/obsidian-releases
+            </a>{' '}
+            · Automatischer täglicher Snapshot via GitHub Actions
+          </div>
+          <div className="tabular-nums">
+            {latestSnapshotDate ? `Stand: ${formatDateFull(latestSnapshotDate)}` : ''}
+            {dataset.plugins.length > 0 ? ` · ${dataset.plugins.length} Plugins erkannt` : ''}
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
+}
+
+export default App;
