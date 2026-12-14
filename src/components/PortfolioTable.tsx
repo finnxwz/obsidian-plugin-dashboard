@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react';
-import type { PortfolioPluginSummary } from '../types/stats';
+import type { PortfolioPluginSummary, TimeframeKey } from '../types/stats';
 import {
   formatDateShort,
   formatDecimal,
@@ -12,17 +12,31 @@ import { Sparkline } from './Sparkline';
 
 interface PortfolioTableProps {
   plugins: PortfolioPluginSummary[];
+  totalDownloads: number;
+  totalPeriodDelta: number;
+  totalPeriodGrowthPct: number | null;
+  totalLast24hDelta: number;
+  totalLast24hGrowthPct: number | null;
+  portfolioSparkline: number[];
+  timeframe: TimeframeKey;
   timeframeLabel: string;
   onSelectPlugin: (pluginId: string) => void;
 }
 
 export function PortfolioTable({
   plugins,
+  totalDownloads,
+  totalPeriodDelta,
+  totalPeriodGrowthPct,
+  totalLast24hDelta,
+  totalLast24hGrowthPct,
+  portfolioSparkline,
+  timeframe,
   timeframeLabel,
   onSelectPlugin,
 }: PortfolioTableProps) {
   return (
-    <div className="flex flex-col">
+    <div className="flex h-full flex-col">
       <div className="flex items-baseline justify-between gap-2 pb-3">
         <div>
           <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
@@ -32,32 +46,35 @@ export function PortfolioTable({
             Klick auf ein Plugin öffnet den individuellen Rang- und Aktivitätsverlauf
           </p>
         </div>
-        <span className="hidden text-xs text-[var(--text-tertiary)] sm:inline">
+        <span className="hidden shrink-0 text-xs text-[var(--text-tertiary)] sm:inline">
           {timeframeLabel}
         </span>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-        <table className="w-full min-w-[580px] border-collapse text-left">
+      <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+        <table className="h-full w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 text-xs font-medium text-[var(--text-secondary)]">
-              <th scope="col" className="py-2.5 pl-4 pr-3 font-medium">
+              <th scope="col" className="py-2.5 pl-4 pr-2 font-medium">
                 Plugin
               </th>
-              <th scope="col" className="px-2.5 py-2.5 font-medium">
+              <th scope="col" className="hidden px-2 py-2.5 font-medium sm:table-cell">
                 Anteil
               </th>
-              <th scope="col" className="px-2.5 py-2.5 text-right font-medium">
+              <th scope="col" className="px-2 py-2.5 text-right font-medium">
                 Gesamt
               </th>
-              <th scope="col" className="px-2.5 py-2.5 text-right font-medium">
-                Zuwachs
+              <th scope="col" className="whitespace-nowrap px-2 py-2.5 text-right font-medium">
+                {timeframe === 'all' ? '24 Stunden' : 'Zuwachs'}
               </th>
-              <th scope="col" className="px-2.5 py-2.5 text-right font-medium">
+              <th scope="col" className="px-2 py-2.5 text-right font-medium">
                 Rang
               </th>
-              <th scope="col" className="py-2.5 pl-2.5 pr-4 text-right font-medium">
-                30T-Verlauf
+              <th
+                scope="col"
+                className="hidden whitespace-nowrap py-2.5 pl-2 pr-4 text-right font-medium md:table-cell"
+              >
+                30T-Trend
               </th>
             </tr>
           </thead>
@@ -77,7 +94,7 @@ export function PortfolioTable({
                 }}
                 className="group cursor-pointer transition-colors duration-150 hover:bg-[var(--bg-subtle)]/75 focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none"
               >
-                <td className="py-3.5 pl-4 pr-3">
+                <td className="py-4 pl-4 pr-2 align-middle">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -88,46 +105,67 @@ export function PortfolioTable({
                         <span className="truncate">{item.meta.name}</span>
                         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)] opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
                       </div>
-                      <div className="whitespace-nowrap tabular-nums text-[11.5px] text-[var(--text-tertiary)]">
+                      <div className="whitespace-nowrap tabular-nums text-[11px] text-[var(--text-tertiary)]">
                         seit {formatDateShort(item.meta.firstSeen)} · {formatDecimal(item.avgPerDay30d)}/Tag
                       </div>
                     </div>
                   </div>
                 </td>
 
-                <td className="px-2.5 py-3.5">
-                  <div className="flex w-24 items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                <td className="hidden px-2 py-4 align-middle sm:table-cell">
+                  <div className="w-16">
+                    <div className="tabular-nums text-xs font-medium text-[var(--text-secondary)]">
+                      {formatPercent(item.sharePct)}
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                       <div
                         className="h-full rounded-full transition-[width] duration-300"
                         style={{
-                          width: `${Math.max(4, item.sharePct)}%`,
+                          width: `${Math.max(5, item.sharePct)}%`,
                           backgroundColor: item.color,
                         }}
                       />
                     </div>
-                    <span className="w-11 shrink-0 whitespace-nowrap text-right tabular-nums text-xs text-[var(--text-secondary)]">
-                      {formatPercent(item.sharePct)}
-                    </span>
                   </div>
                 </td>
 
-                <td className="whitespace-nowrap px-2.5 py-3.5 text-right tabular-nums text-[14px] font-semibold text-[var(--text-primary)]">
+                <td className="whitespace-nowrap px-2 py-4 text-right align-middle tabular-nums text-[14px] font-semibold text-[var(--text-primary)]">
                   {formatNumber(item.currentDownloads)}
                 </td>
 
-                <td className="whitespace-nowrap px-2.5 py-3.5 text-right">
-                  <div className="tabular-nums text-[13px] font-medium text-[var(--accent-gain)]">
-                    {formatSignedNumber(item.periodDelta)}
-                  </div>
-                  <div className="tabular-nums text-[11px] text-[var(--text-tertiary)]">
-                    {item.periodGrowthPct !== null
-                      ? formatSignedPercent(item.periodGrowthPct)
-                      : 'seit Start'}
-                  </div>
+                <td className="whitespace-nowrap px-2 py-4 text-right align-middle">
+                  {timeframe === 'all' ? (
+                    <>
+                      <div
+                        className={`tabular-nums text-[13px] font-medium ${
+                          item.last24hDelta > 0
+                            ? 'text-[var(--accent-gain)]'
+                            : 'text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {formatSignedNumber(item.last24hDelta)}
+                      </div>
+                      <div className="tabular-nums text-[11px] text-[var(--text-tertiary)]">
+                        {item.last24hGrowthPct !== null
+                          ? formatSignedPercent(item.last24hGrowthPct)
+                          : '0,0\u00A0%'}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="tabular-nums text-[13px] font-medium text-[var(--accent-gain)]">
+                        {formatSignedNumber(item.periodDelta)}
+                      </div>
+                      <div className="tabular-nums text-[11px] text-[var(--text-tertiary)]">
+                        {item.periodGrowthPct !== null
+                          ? formatSignedPercent(item.periodGrowthPct)
+                          : 'im Zeitraum'}
+                      </div>
+                    </>
+                  )}
                 </td>
 
-                <td className="whitespace-nowrap px-2.5 py-3.5 text-right">
+                <td className="whitespace-nowrap px-2 py-4 text-right align-middle">
                   <div className="tabular-nums text-[13px] font-medium text-[var(--text-primary)]">
                     {item.rank !== null ? `#${formatNumber(item.rank)}` : '–'}
                   </div>
@@ -136,14 +174,77 @@ export function PortfolioTable({
                   </div>
                 </td>
 
-                <td className="py-3.5 pl-2.5 pr-4">
+                <td className="hidden py-4 pl-2 pr-4 align-middle md:table-cell">
                   <div className="flex justify-end">
-                    <Sparkline values={item.sparkline} color={item.color} width={76} />
+                    <Sparkline values={item.sparkline} color={item.color} width={60} />
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 text-xs">
+              <td className="whitespace-nowrap py-3.5 pl-4 pr-2 font-semibold text-[var(--text-primary)]">
+                Gesamt ({plugins.length})
+              </td>
+              <td className="hidden px-2 py-3.5 sm:table-cell">
+                <div className="w-16">
+                  <div className="tabular-nums text-xs font-medium text-[var(--text-secondary)]">
+                    100,0&nbsp;%
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                    <div className="h-full w-full rounded-full bg-[var(--text-primary)]/35" />
+                  </div>
+                </div>
+              </td>
+              <td className="whitespace-nowrap px-2 py-3.5 text-right tabular-nums text-[14px] font-semibold text-[var(--text-primary)]">
+                {formatNumber(totalDownloads)}
+              </td>
+              <td className="whitespace-nowrap px-2 py-3.5 text-right">
+                {timeframe === 'all' ? (
+                  <>
+                    <div
+                      className={`tabular-nums text-[13px] font-semibold ${
+                        totalLast24hDelta > 0
+                          ? 'text-[var(--accent-gain)]'
+                          : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {formatSignedNumber(totalLast24hDelta)}
+                    </div>
+                    <div className="tabular-nums text-[11px] text-[var(--text-tertiary)]">
+                      {totalLast24hGrowthPct !== null
+                        ? formatSignedPercent(totalLast24hGrowthPct)
+                        : '0,0\u00A0%'}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="tabular-nums text-[13px] font-semibold text-[var(--accent-gain)]">
+                      {formatSignedNumber(totalPeriodDelta)}
+                    </div>
+                    <div className="tabular-nums text-[11px] text-[var(--text-tertiary)]">
+                      {totalPeriodGrowthPct !== null
+                        ? formatSignedPercent(totalPeriodGrowthPct)
+                        : 'im Zeitraum'}
+                    </div>
+                  </>
+                )}
+              </td>
+              <td className="whitespace-nowrap px-2 py-3.5 text-right tabular-nums text-[11px] text-[var(--text-tertiary)]">
+                –
+              </td>
+              <td className="hidden py-3.5 pl-2 pr-4 md:table-cell">
+                <div className="flex justify-end">
+                  <Sparkline
+                    values={portfolioSparkline}
+                    color="var(--accent-gain)"
+                    width={60}
+                  />
+                </div>
+              </td>
+            </tr>
+          </tfoot>
         </table>
       </div>
     </div>

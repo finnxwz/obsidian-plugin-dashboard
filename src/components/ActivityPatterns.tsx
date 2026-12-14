@@ -34,13 +34,11 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
     const markers: Array<{ weekIdx: number; label: string }> = [];
     let lastMonthKey = '';
     weeks.forEach((week, idx) => {
-      // Pick the first day of the week that falls on day 1-7 or first column
       const representative =
         week.find((d) => d.date.endsWith('-01')) || (idx === 0 ? week[0] : null);
       if (!representative) return;
       const monthKey = representative.date.slice(0, 7);
       if (monthKey !== lastMonthKey) {
-        // Avoid colliding with immediately adjacent marker
         const prev = markers[markers.length - 1];
         if (!prev || idx - prev.weekIdx >= 2) {
           markers.push({ weekIdx: idx, label: formatMonthShort(representative.date) });
@@ -74,10 +72,10 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
   return (
     <section
       aria-label="Aktivitätsmuster"
-      className="grid grid-cols-1 gap-6 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-12"
+      className="grid grid-cols-1 gap-6 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-12 lg:items-stretch"
     >
       {/* Left: GitHub-style Download Calendar Heatmap */}
-      <div className="lg:col-span-7">
+      <div className="flex flex-col lg:col-span-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
           <div>
             <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
@@ -107,7 +105,7 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+        <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
           <div className="overflow-x-auto pb-1">
             <div className="inline-flex flex-col">
               {/* Month header row */}
@@ -132,17 +130,11 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                   style={{ gap: `${cellGap}px`, lineHeight: `${cellSize}px` }}
                 >
                   <span>Mo</span>
-                  <span aria-hidden="true" className="opacity-0">
-                    Di
-                  </span>
+                  <span>Di</span>
                   <span>Mi</span>
-                  <span aria-hidden="true" className="opacity-0">
-                    Do
-                  </span>
+                  <span>Do</span>
                   <span>Fr</span>
-                  <span aria-hidden="true" className="opacity-0">
-                    Sa
-                  </span>
+                  <span>Sa</span>
                   <span>So</span>
                 </div>
 
@@ -212,18 +204,18 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
       </div>
 
       {/* Right: Weekday Pattern Horizontal Bar Chart */}
-      <div className="lg:col-span-5">
+      <div className="flex flex-col lg:col-span-5">
         <div className="pb-3">
           <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
             Wochentags-Muster
           </h2>
-          <p className="mt-0.5 text-xs text-[var(--text-tertiary)]">
+          <p className="mt-0.5 min-h-[18px] text-xs text-[var(--text-tertiary)]">
             Durchschnittliche Downloads pro Wochentag (gesamte Historie)
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
-          <div className="space-y-3">
+        <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+          <div className="flex flex-1 flex-col justify-between gap-2.5">
             {analytics.weekdays.map((bucket) => {
               const widthPct = Math.max(
                 bucket.averageDownloads > 0 ? 4 : 0,

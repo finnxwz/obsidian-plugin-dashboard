@@ -310,19 +310,35 @@ export function HeroChart({
   if (chartMode === 'cumulative') {
     if (scrubbedPoint) {
       heroPrimaryValue = formatNumber(scrubbedPoint.downloads);
-      const deltaFromStart = scrubbedPoint.downloads - analytics.periodStartDownloads;
-      const pctFromStart =
-        analytics.periodStartDownloads > 0
-          ? (deltaFromStart / analytics.periodStartDownloads) * 100
-          : null;
-      heroDeltaPositive = deltaFromStart >= 0;
+      if (timeframe === 'all') {
+        heroDeltaPositive = scrubbedPoint.dailyDelta > 0;
+        heroDeltaValue = `${formatSignedNumber(scrubbedPoint.dailyDelta)} an diesem Tag`;
+        heroContextLabel = formatWeekdayDate(scrubbedPoint.date);
+      } else {
+        const deltaFromStart = scrubbedPoint.downloads - analytics.periodStartDownloads;
+        const pctFromStart =
+          analytics.periodStartDownloads > 0
+            ? (deltaFromStart / analytics.periodStartDownloads) * 100
+            : null;
+        heroDeltaPositive = deltaFromStart >= 0;
+        heroDeltaValue =
+          pctFromStart !== null
+            ? `${formatSignedNumber(deltaFromStart)} (${formatSignedPercent(pctFromStart)})`
+            : `${formatSignedNumber(deltaFromStart)} im Zeitraum`;
+        heroContextLabel = `${formatWeekdayDate(scrubbedPoint.date)} · ${formatSignedNumber(
+          scrubbedPoint.dailyDelta
+        )} an diesem Tag`;
+      }
+    } else if (timeframe === 'all') {
+      heroPrimaryValue = formatNumber(analytics.currentDownloads);
+      heroDeltaPositive = analytics.last24hDelta > 0;
       heroDeltaValue =
-        pctFromStart !== null
-          ? `${formatSignedNumber(deltaFromStart)} (${formatSignedPercent(pctFromStart)})`
-          : `${formatSignedNumber(deltaFromStart)} gesamt`;
-      heroContextLabel = `${formatWeekdayDate(scrubbedPoint.date)} · +${formatNumber(
-        scrubbedPoint.dailyDelta
-      )} an diesem Tag`;
+        analytics.last24hGrowthPct !== null
+          ? `${formatSignedNumber(analytics.last24hDelta)} (${formatSignedPercent(
+              analytics.last24hGrowthPct
+            )})`
+          : formatSignedNumber(analytics.last24hDelta);
+      heroContextLabel = 'Letzte 24 Stunden';
     } else {
       heroPrimaryValue = formatNumber(analytics.currentDownloads);
       heroDeltaPositive = analytics.periodDelta >= 0;
@@ -331,7 +347,7 @@ export function HeroChart({
           ? `${formatSignedNumber(analytics.periodDelta)} (${formatSignedPercent(
               analytics.periodGrowthPct
             )})`
-          : `${formatSignedNumber(analytics.periodDelta)} seit Start`;
+          : formatSignedNumber(analytics.periodDelta);
       heroContextLabel = analytics.timeframeLabel;
     }
   } else if (chartMode === 'daily') {

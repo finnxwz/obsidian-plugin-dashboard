@@ -5,6 +5,7 @@ import type {
   HistoryDataset,
   LaunchSeries,
   MilestoneInfo,
+  PortfolioHighlights,
   PortfolioPluginSummary,
   SelectedScope,
   TimeframeKey,
@@ -265,6 +266,11 @@ export function computeDashboardAnalytics(
   const filteredSeries = sliceByTimeframe(fullSeries, timeframe);
 
   const currentDownloads = fullSeries[fullSeries.length - 1]?.downloads ?? 0;
+  const last24hDelta = fullSeries[fullSeries.length - 1]?.dailyDelta ?? 0;
+  const prevDayDownloads =
+    fullSeries.length >= 2 ? fullSeries[fullSeries.length - 2].downloads : 0;
+  const last24hGrowthPct =
+    prevDayDownloads > 0 ? (last24hDelta / prevDayDownloads) * 100 : null;
 
   // Baseline for period delta: point immediately BEFORE filteredSeries[0], if available
   const firstFilteredIdx = fullSeries.findIndex((pt) => pt.date === filteredSeries[0]?.date);
@@ -405,6 +411,12 @@ export function computeDashboardAnalytics(
       pLast30.length > 0
         ? pLast30.reduce((acc, pt) => acc + pt.dailyDelta, 0) / pLast30.length
         : 0;
+    const pLast24hDelta = pSeries[pSeries.length - 1]?.dailyDelta ?? 0;
+    const pPrevDayDownloads =
+      pSeries.length >= 2 ? pSeries[pSeries.length - 2].downloads : 0;
+    const pLast24hGrowthPct =
+      pPrevDayDownloads > 0 ? (pLast24hDelta / pPrevDayDownloads) * 100 : null;
+    const pLast7dDelta = pSeries.slice(-7).reduce((acc, pt) => acc + pt.dailyDelta, 0);
 
     const pRanks = pSeries.map((pt) => pt.rank).filter((r): r is number => typeof r === 'number');
     const eco = dataset.ecosystem[meta.id];
@@ -414,6 +426,9 @@ export function computeDashboardAnalytics(
       color: getPluginColor(idx, isDark),
       currentDownloads: pCurrent,
       sharePct: totalPortfolioCurrent > 0 ? (pCurrent / totalPortfolioCurrent) * 100 : 0,
+      last24hDelta: pLast24hDelta,
+      last24hGrowthPct: pLast24hGrowthPct,
+      last7dDelta: pLast7dDelta,
       periodDelta: pDelta,
       periodGrowthPct: pGrowth,
       avgPerDay30d: pAvg30,
@@ -423,6 +438,59 @@ export function computeDashboardAnalytics(
       sparkline: pSeries.slice(-30).map((pt) => pt.downloads),
     };
   });
+
+  // Real cross-plugin highlights for the portfolio overview
+  const totalWeekAcrossPlugins = portfolioSummary.reduce((sum, p) => sum + p.last7dDelta, 0);
+  const topMover = [...portfolioSummary].sort((a, b) => b.last7dDelta - a.last7dDelta)[0];
+  const fastest = [...portfolioSummary].sort((a, b) => b.avgPerDay30d - a.avgPerDay30d)[0];
+  const bestRankedPlugin = [...portfolioSummary]
+    .filter((p) => p.rank !== null)
+    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity))[0];
+  const biggestClimber = [...portfolioSummary]
+    .filter((p) => p.rankChangeSinceStart !== null && p.rankChangeSinceStart > 0)
+    .sort((a, b) => (b.rankChangeSinceStart ?? 0) - (a.rankChangeSinceStart ?? 0))[0];
+
+  const portfolioHighlights: PortfolioHighlights = {
+    topMover7d: topMover
+      ? {
+          pluginId: topMover.meta.id,
+          name: topMover.meta.name,
+          color: topMover.color,
+          delta7d: topMover.last7dDelta,
+          shareOfWeekPct:
+            totalWeekAcrossPlugins > 0 ? (topMover.last7dDelta / totalWeekAcrossPlugins) * 100 : 0,
+        }
+      : null,
+    fastestPace: fastest
+      ? {
+          pluginId: fastest.meta.id,
+          name: fastest.meta.name,
+          color: fastest.color,
+          avgPerDay30d: fastest.avgPerDay30d,
+          firstSeen: fastest.meta.firstSeen,
+        }
+      : null,
+    bestRanked:
+      bestRankedPlugin && bestRankedPlugin.rank !== null
+        ? {
+            pluginId: bestRankedPlugin.meta.id,
+            name: bestRankedPlugin.meta.name,
+            color: bestRankedPlugin.color,
+            rank: bestRankedPlugin.rank,
+            percentile: bestRankedPlugin.percentile,
+          }
+        : null,
+    biggestRankClimb:
+      biggestClimber && biggestClimber.rankChangeSinceStart !== null
+        ? {
+            pluginId: biggestClimber.meta.id,
+            name: biggestClimber.meta.name,
+            color: biggestClimber.color,
+            rankGain: biggestClimber.rankChangeSinceStart,
+            firstSeen: biggestClimber.meta.firstSeen,
+          }
+        : null,
+  };
 
   // Launch comparison normalized to Day 0
   const launchSeries: LaunchSeries[] = dataset.plugins.map((meta, idx) => {
@@ -452,6 +520,8 @@ export function computeDashboardAnalytics(
     fullSeries,
     filteredSeries,
     currentDownloads,
+    last24hDelta,
+    last24hGrowthPct,
     periodStartDownloads,
     periodDelta,
     periodGrowthPct,
@@ -463,6 +533,7 @@ export function computeDashboardAnalytics(
     bestWeek,
     momentum,
     ecosystem,
+    portfolioHighlights,
     rankChangeSinceStart,
     rankHistory,
     milestones,

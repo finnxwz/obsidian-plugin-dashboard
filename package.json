@@ -1,7 +1,8 @@
 {
   "name": "obsidian-plugin-dashboard",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.9",
+  "versionDate": "2026-12-14",
   "type": "module",
   "scripts": {
     "dev": "vite",

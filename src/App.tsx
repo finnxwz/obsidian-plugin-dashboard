@@ -144,9 +144,6 @@ export function App() {
     );
   }
 
-  const latestSnapshotDate =
-    dataset.history[dataset.history.length - 1]?.date ?? null;
-
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Header
@@ -174,25 +171,35 @@ export function App() {
         {/* TIER 2: Clean Hairline Supporting Metrics Strip */}
         <MetricStrip analytics={analytics} />
 
-        {/* TIER 3: Asymmetric Analytical Split (Portfolio/Rank History + Ecosystem & Milestones) */}
+        {/* TIER 3: Asymmetric Analytical Split (Portfolio/Rank History + Highlights/Ecosystem & Milestones) */}
         <section
           aria-label="Portfolio und Ökosystem"
-          className="grid grid-cols-1 gap-6 py-8 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-6 py-8 lg:grid-cols-12 lg:items-stretch"
         >
-          <div className="lg:col-span-7">
+          <div className="flex flex-col lg:col-span-7">
             {analytics.activePlugin ? (
               <RankTrendPanel analytics={analytics} />
             ) : (
               <PortfolioTable
                 plugins={analytics.portfolioSummary}
+                totalDownloads={analytics.currentDownloads}
+                totalPeriodDelta={analytics.periodDelta}
+                totalPeriodGrowthPct={analytics.periodGrowthPct}
+                totalLast24hDelta={analytics.last24hDelta}
+                totalLast24hGrowthPct={analytics.last24hGrowthPct}
+                portfolioSparkline={analytics.fullSeries.slice(-30).map((p) => p.downloads)}
+                timeframe={timeframe}
                 timeframeLabel={analytics.timeframeLabel}
                 onSelectPlugin={(id) => setSelectedScope(id)}
               />
             )}
           </div>
 
-          <div className="lg:col-span-5">
-            <EcosystemMilestonesPanel analytics={analytics} />
+          <div className="flex flex-col lg:col-span-5">
+            <EcosystemMilestonesPanel
+              analytics={analytics}
+              onSelectPlugin={(id) => setSelectedScope(id)}
+            />
           </div>
         </section>
 
@@ -214,7 +221,7 @@ export function App() {
             · Automatischer täglicher Snapshot via GitHub Actions
           </div>
           <div className="tabular-nums">
-            {latestSnapshotDate ? `Stand: ${formatDateFull(latestSnapshotDate)}` : ''}
+            v{__APP_VERSION__} · {formatDateFull(__APP_VERSION_DATE__)}
             {dataset.plugins.length > 0 ? ` · ${dataset.plugins.length} Plugins erkannt` : ''}
           </div>
         </footer>

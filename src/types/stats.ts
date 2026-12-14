@@ -75,6 +75,9 @@ export interface PortfolioPluginSummary {
   color: string;
   currentDownloads: number;
   sharePct: number;
+  last24hDelta: number;
+  last24hGrowthPct: number | null;
+  last7dDelta: number;
   periodDelta: number;
   periodGrowthPct: number | null;
   avgPerDay30d: number;
@@ -82,6 +85,37 @@ export interface PortfolioPluginSummary {
   rankChangeSinceStart: number | null;
   percentile: number | null;
   sparkline: number[];
+}
+
+export interface PortfolioHighlights {
+  topMover7d: {
+    pluginId: string;
+    name: string;
+    color: string;
+    delta7d: number;
+    shareOfWeekPct: number;
+  } | null;
+  fastestPace: {
+    pluginId: string;
+    name: string;
+    color: string;
+    avgPerDay30d: number;
+    firstSeen: string;
+  } | null;
+  bestRanked: {
+    pluginId: string;
+    name: string;
+    color: string;
+    rank: number;
+    percentile: number | null;
+  } | null;
+  biggestRankClimb: {
+    pluginId: string;
+    name: string;
+    color: string;
+    rankGain: number;
+    firstSeen: string;
+  } | null;
 }
 
 export interface MilestoneInfo {
@@ -125,6 +159,8 @@ export interface DashboardAnalytics {
   fullSeries: DailySeriesPoint[];
   filteredSeries: DailySeriesPoint[];
   currentDownloads: number;
+  last24hDelta: number;
+  last24hGrowthPct: number | null;
   periodStartDownloads: number;
   periodDelta: number;
   periodGrowthPct: number | null;
@@ -141,6 +177,7 @@ export interface DashboardAnalytics {
     available: boolean;
   };
   ecosystem: EcosystemGap | null;
+  portfolioHighlights: PortfolioHighlights;
   rankChangeSinceStart: number | null;
   rankHistory: Array<{ date: string; rank: number; totalPlugins: number }>;
   milestones: MilestoneInfo;

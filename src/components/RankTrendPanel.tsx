@@ -90,7 +90,7 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
     analytics.activeDaysCount > 0 ? analytics.currentDownloads / analytics.activeDaysCount : 0;
 
   return (
-    <div className="flex flex-col">
+    <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
         <div>
           <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
@@ -136,7 +136,7 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
         )}
       </div>
 
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+      <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
         <div
           ref={containerRef}
           className="select-none"

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import type { DashboardAnalytics } from '../types/stats';
 import {
   formatDateFull,
@@ -6,105 +6,200 @@ import {
   formatDecimal,
   formatNumber,
   formatPercent,
+  formatSignedNumber,
 } from '../utils/format';
 
 interface EcosystemMilestonesPanelProps {
   analytics: DashboardAnalytics;
+  onSelectPlugin: (pluginId: string) => void;
 }
 
-export function EcosystemMilestonesPanel({ analytics }: EcosystemMilestonesPanelProps) {
-  const { ecosystem, milestones, activePlugin } = analytics;
+export function EcosystemMilestonesPanel({
+  analytics,
+  onSelectPlugin,
+}: EcosystemMilestonesPanelProps) {
+  const { ecosystem, milestones, activePlugin, portfolioHighlights } = analytics;
 
   const rankJumpCount =
     ecosystem && ecosystem.nextRank !== null
       ? Math.max(1, ecosystem.rank - ecosystem.nextRank)
       : null;
 
-  // Position on percentile track: 0% (left = rank #1) to 100% (right = last rank)
   const markerLeftPct = ecosystem
     ? Math.min(98, Math.max(2, ecosystem.percentile))
     : 50;
 
+  const highlightRows = [
+    portfolioHighlights.topMover7d && {
+      key: 'mover7d',
+      label: 'Stärkstes Wachstum (7T)',
+      pluginId: portfolioHighlights.topMover7d.pluginId,
+      pluginName: portfolioHighlights.topMover7d.name,
+      color: portfolioHighlights.topMover7d.color,
+      value: formatSignedNumber(portfolioHighlights.topMover7d.delta7d),
+      valueAccent: portfolioHighlights.topMover7d.delta7d > 0,
+      sub: `${formatPercent(portfolioHighlights.topMover7d.shareOfWeekPct)} der Woche`,
+    },
+    portfolioHighlights.fastestPace && {
+      key: 'pace',
+      label: 'Höchstes Tempo',
+      pluginId: portfolioHighlights.fastestPace.pluginId,
+      pluginName: portfolioHighlights.fastestPace.name,
+      color: portfolioHighlights.fastestPace.color,
+      value: `${formatDecimal(portfolioHighlights.fastestPace.avgPerDay30d)} / Tag`,
+      valueAccent: false,
+      sub: `seit ${formatDateShort(portfolioHighlights.fastestPace.firstSeen)}`,
+    },
+    portfolioHighlights.bestRanked && {
+      key: 'rank',
+      label: 'Bester Ökosystem-Rang',
+      pluginId: portfolioHighlights.bestRanked.pluginId,
+      pluginName: portfolioHighlights.bestRanked.name,
+      color: portfolioHighlights.bestRanked.color,
+      value: `#${formatNumber(portfolioHighlights.bestRanked.rank)}`,
+      valueAccent: false,
+      sub:
+        portfolioHighlights.bestRanked.percentile !== null
+          ? `Top ${formatPercent(portfolioHighlights.bestRanked.percentile)}`
+          : 'im Verzeichnis',
+    },
+    portfolioHighlights.biggestRankClimb && {
+      key: 'climb',
+      label: 'Größter Rang-Aufstieg',
+      pluginId: portfolioHighlights.biggestRankClimb.pluginId,
+      pluginName: portfolioHighlights.biggestRankClimb.name,
+      color: portfolioHighlights.biggestRankClimb.color,
+      value: `+${formatNumber(portfolioHighlights.biggestRankClimb.rankGain)} Plätze`,
+      valueAccent: true,
+      sub: `seit ${formatDateShort(portfolioHighlights.biggestRankClimb.firstSeen)}`,
+    },
+  ].filter((row): row is NonNullable<typeof row> => Boolean(row));
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Ecosystem position block */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-4 sm:p-5">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
-            {activePlugin ? 'Ökosystem-Rang' : 'Portfolio im Ökosystem'}
-          </h2>
-          {ecosystem && (
-            <span className="tabular-nums text-xs font-semibold text-[var(--accent-gain)]">
-              Top {formatPercent(ecosystem.percentile)}
-            </span>
+    <div className="flex h-full flex-col gap-5">
+      {/* Top block: Real Ecosystem Rank (single plugin) OR Real Portfolio Highlights (all plugins) */}
+      {activePlugin ? (
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
+              Ökosystem-Rang
+            </h2>
+            {ecosystem && (
+              <span className="tabular-nums text-xs font-semibold text-[var(--accent-gain)]">
+                Top {formatPercent(ecosystem.percentile)}
+              </span>
+            )}
+          </div>
+
+          {ecosystem ? (
+            <>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="tabular-nums text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+                  #{formatNumber(ecosystem.rank)}
+                </span>
+                <span className="tabular-nums text-xs text-[var(--text-secondary)]">
+                  von {formatNumber(ecosystem.totalPlugins)} Obsidian-Plugins
+                </span>
+              </div>
+
+              <div className="mt-4">
+                <div className="relative h-1.5 w-full rounded-full bg-[var(--border-subtle)]">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full bg-[var(--text-primary)]/18"
+                    style={{ width: `${markerLeftPct}%` }}
+                  />
+                  <div
+                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--bg-canvas)] bg-[var(--accent-gain)]"
+                    style={{ left: `${markerLeftPct}%` }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--text-tertiary)]">
+                  <span>#1 (Spitze)</span>
+                  <span>Top 50 %</span>
+                  <span>#{formatNumber(ecosystem.totalPlugins)}</span>
+                </div>
+              </div>
+
+              {ecosystem.downloadsToNextRank !== null && ecosystem.nextRank !== null && (
+                <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Noch{' '}
+                  <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
+                    {formatNumber(ecosystem.downloadsToNextRank)}{' '}
+                    {ecosystem.downloadsToNextRank === 1 ? 'Download' : 'Downloads'}
+                  </strong>{' '}
+                  bis Platz{' '}
+                  <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
+                    #{formatNumber(ecosystem.nextRank)}
+                  </strong>
+                  {rankJumpCount !== null && rankJumpCount > 1 && (
+                    <span className="tabular-nums text-[var(--accent-gain)]">
+                      {' '}
+                      (+{formatNumber(rankJumpCount)} Plätze)
+                    </span>
+                  )}
+                  .
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="mt-2 text-xs text-[var(--text-tertiary)]">
+              Keine Ökosystem-Daten verfügbar.
+            </p>
           )}
         </div>
+      ) : (
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-2 pb-2">
+            <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
+              Portfolio-Highlights
+            </h2>
+            <span className="text-xs text-[var(--text-tertiary)]">
+              Spitzenwerte deiner Plugins
+            </span>
+          </div>
 
-        {ecosystem ? (
-          <>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="tabular-nums text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-                #{formatNumber(ecosystem.rank)}
-              </span>
-              <span className="tabular-nums text-xs text-[var(--text-secondary)]">
-                von {formatNumber(ecosystem.totalPlugins)} Obsidian-Plugins
-              </span>
-            </div>
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {highlightRows.map((row) => (
+              <button
+                key={row.key}
+                type="button"
+                onClick={() => onSelectPlugin(row.pluginId)}
+                className="group -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left transition-colors duration-150 hover:bg-[var(--bg-canvas)]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)]"
+              >
+                <div className="min-w-0">
+                  <div className="text-[11.5px] text-[var(--text-tertiary)]">{row.label}</div>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: row.color }}
+                    />
+                    <span className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
+                      {row.pluginName}
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)] opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+                  </div>
+                </div>
 
-            {!activePlugin && (
-              <p className="mt-1 text-xs text-[var(--text-tertiary)]">
-                Fiktiver Einzel-Rang für alle deine Plugins zusammen ({formatNumber(analytics.currentDownloads)} Downloads)
-              </p>
-            )}
-
-            {/* Clean percentile track */}
-            <div className="mt-4">
-              <div className="relative h-1.5 w-full rounded-full bg-[var(--border-subtle)]">
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-[var(--text-primary)]/18"
-                  style={{ width: `${markerLeftPct}%` }}
-                />
-                <div
-                  className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--bg-canvas)] bg-[var(--accent-gain)]"
-                  style={{ left: `${markerLeftPct}%` }}
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--text-tertiary)]">
-                <span>#1 (Spitze)</span>
-                <span>Top 50 %</span>
-                <span>#{formatNumber(ecosystem.totalPlugins)}</span>
-              </div>
-            </div>
-
-            {/* Next rank jump insight */}
-            {ecosystem.downloadsToNextRank !== null && ecosystem.nextRank !== null && (
-              <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Noch{' '}
-                <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
-                  {formatNumber(ecosystem.downloadsToNextRank)}{' '}
-                  {ecosystem.downloadsToNextRank === 1 ? 'Download' : 'Downloads'}
-                </strong>{' '}
-                bis Platz{' '}
-                <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
-                  #{formatNumber(ecosystem.nextRank)}
-                </strong>
-                {rankJumpCount !== null && rankJumpCount > 1 && (
-                  <span className="tabular-nums text-[var(--accent-gain)]">
-                    {' '}
-                    (+{formatNumber(rankJumpCount)} Plätze)
-                  </span>
-                )}
-                .
-              </div>
-            )}
-          </>
-        ) : (
-          <p className="mt-2 text-xs text-[var(--text-tertiary)]">
-            Keine Ökosystem-Daten verfügbar.
-          </p>
-        )}
-      </div>
+                <div className="shrink-0 text-right">
+                  <div
+                    className={`tabular-nums text-[13.5px] font-semibold ${
+                      row.valueAccent
+                        ? 'text-[var(--accent-gain)]'
+                        : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {row.value}
+                  </div>
+                  <div className="tabular-nums text-[11px] text-[var(--text-tertiary)]">
+                    {row.sub}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Milestones & forecast block */}
       <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
@@ -118,9 +213,14 @@ export function EcosystemMilestonesPanel({ analytics }: EcosystemMilestonesPanel
         </div>
 
         <div className="mt-2 flex items-baseline justify-between gap-2">
-          <span className="tabular-nums text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            {formatNumber(milestones.nextMilestone)}
-          </span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="tabular-nums text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              {formatNumber(milestones.nextMilestone)}
+            </span>
+            <span className="text-sm font-medium text-[var(--text-secondary)]">
+              Downloads
+            </span>
+          </div>
           <span className="tabular-nums text-xs text-[var(--text-secondary)]">
             noch {formatNumber(milestones.remaining)} offen
           </span>
@@ -141,14 +241,16 @@ export function EcosystemMilestonesPanel({ analytics }: EcosystemMilestonesPanel
                 ca. {formatDateFull(milestones.estimatedDate)}
               </strong>{' '}
               (in ~{formatNumber(milestones.estimatedDaysLeft ?? 0)} Tagen bei Ø{' '}
-              {formatDecimal(analytics.avgPerDay30d > 0 ? analytics.avgPerDay30d : analytics.avgPerDayPeriod)} / Tag)
+              {formatDecimal(
+                analytics.avgPerDay30d > 0 ? analytics.avgPerDay30d : analytics.avgPerDayPeriod
+              )}{' '}
+              / Tag)
             </span>
           ) : (
             <span>Prognose ab regelmäßigem Tageszuwachs verfügbar.</span>
           )}
         </div>
 
-        {/* Achieved milestones timeline */}
         {milestones.achieved.length > 0 && (
           <div className="mt-4 border-t border-[var(--border-subtle)] pt-3.5">
             <div className="text-[11.5px] font-medium text-[var(--text-tertiary)]">
