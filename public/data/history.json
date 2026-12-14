@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T18:23:08.219Z",
-  "sourceCommit": "248eb3fb823efbd81445a3913bc6a7093b7d466f",
+  "generatedAt": "2026-12-14T14:47:33.983Z",
+  "sourceCommit": "a56ca2e4aaa4460ebcfd5469c1aed5b73e909de4",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9092,
-      "totalPlugins": 11597,
-      "percentile": 78.4,
-      "nextRank": 9076,
+      "rank": 9106,
+      "totalPlugins": 11648,
+      "percentile": 78.2,
+      "nextRank": 9088,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Writing Better"
+      "nextRankPluginName": "YouTube Transcript Notes"
     },
     "notemoji": {
-      "rank": 7239,
-      "totalPlugins": 11597,
-      "percentile": 62.4,
-      "nextRank": 7227,
+      "rank": 7229,
+      "totalPlugins": 11648,
+      "percentile": 62.1,
+      "nextRank": 7224,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Zoxide Notes"
+      "nextRankPluginName": "SelfGrow"
     },
     "cloudboard": {
-      "rank": 8835,
-      "totalPlugins": 11597,
-      "percentile": 76.2,
-      "nextRank": 8820,
+      "rank": 8683,
+      "totalPlugins": 11648,
+      "percentile": 74.5,
+      "nextRank": 8662,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Whiteboat"
+      "nextRankPluginName": "Typewriter Prelude"
     },
     "mediahide": {
-      "rank": 9374,
-      "totalPlugins": 11597,
-      "percentile": 80.8,
-      "nextRank": 9353,
+      "rank": 9280,
+      "totalPlugins": 11648,
+      "percentile": 79.7,
+      "nextRank": 9267,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Vault Validator"
+      "nextRankPluginName": "Worktree Switcher"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5718,
-    "totalPlugins": 11597,
-    "percentile": 49.3,
-    "nextRank": 5715,
+    "rank": 5678,
+    "totalPlugins": 11648,
+    "percentile": 48.7,
+    "nextRank": 5674,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Student Repo"
+    "nextRankPluginName": "Solo TTRPG Notation"
   },
   "history": [
     {
@@ -1152,6 +1152,28 @@
         "mediahide": {
           "downloads": 100,
           "rank": 9374
+        }
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "totalPlugins": 11648,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 115,
+          "rank": 9106
+        },
+        "notemoji": {
+          "downloads": 257,
+          "rank": 7229
+        },
+        "cloudboard": {
+          "downloads": 139,
+          "rank": 8683
+        },
+        "mediahide": {
+          "downloads": 106,
+          "rank": 9280
         }
       }
     }
