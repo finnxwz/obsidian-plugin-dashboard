@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14T21:15:08.939Z",
-  "sourceCommit": "a56ca2e4aaa4460ebcfd5469c1aed5b73e909de4",
+  "generatedAt": "2026-12-15T19:46:57.427Z",
+  "sourceCommit": "39dfcf17cc649459437ffb8c57df807479f95c48",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9106,
-      "totalPlugins": 11648,
-      "percentile": 78.2,
-      "nextRank": 9088,
+      "rank": 9107,
+      "totalPlugins": 11700,
+      "percentile": 77.8,
+      "nextRank": 9091,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "YouTube Transcript Notes"
+      "nextRankPluginName": "Wiki Paste"
     },
     "notemoji": {
-      "rank": 7229,
-      "totalPlugins": 11648,
-      "percentile": 62.1,
-      "nextRank": 7224,
+      "rank": 7198,
+      "totalPlugins": 11700,
+      "percentile": 61.5,
+      "nextRank": 7190,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "SelfGrow"
+      "nextRankPluginName": "Nux Exporter"
     },
     "cloudboard": {
-      "rank": 8683,
-      "totalPlugins": 11648,
-      "percentile": 74.5,
-      "nextRank": 8662,
+      "rank": 8415,
+      "totalPlugins": 11700,
+      "percentile": 71.9,
+      "nextRank": 8396,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Typewriter Prelude"
+      "nextRankPluginName": "Word Scalpel"
     },
     "mediahide": {
-      "rank": 9280,
-      "totalPlugins": 11648,
-      "percentile": 79.7,
-      "nextRank": 9267,
+      "rank": 9169,
+      "totalPlugins": 11700,
+      "percentile": 78.4,
+      "nextRank": 9149,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Worktree Switcher"
+      "nextRankPluginName": "Wallvia"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5678,
-    "totalPlugins": 11648,
-    "percentile": 48.7,
-    "nextRank": 5674,
+    "rank": 5587,
+    "totalPlugins": 11700,
+    "percentile": 47.8,
+    "nextRank": 5586,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Solo TTRPG Notation"
+    "nextRankPluginName": "Automatic Mood History"
   },
   "history": [
     {
@@ -1174,6 +1174,28 @@
         "mediahide": {
           "downloads": 106,
           "rank": 9280
+        }
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "totalPlugins": 11700,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 116,
+          "rank": 9107
+        },
+        "notemoji": {
+          "downloads": 264,
+          "rank": 7198
+        },
+        "cloudboard": {
+          "downloads": 158,
+          "rank": 8415
+        },
+        "mediahide": {
+          "downloads": 113,
+          "rank": 9169
         }
       }
     }
