@@ -16,6 +16,7 @@ export interface DailySnapshot {
   date: string; // YYYY-MM-DD
   totalPlugins: number;
   plugins: Record<string, DailyPluginEntry>;
+  isLive?: boolean;
 }
 
 export interface EcosystemGap {
@@ -41,8 +42,11 @@ export type TimeframeKey = '7d' | '30d' | '90d' | '1y' | 'all';
 export type ChartMode = 'cumulative' | 'daily' | 'launch';
 export type SelectedScope = 'all' | string;
 
+export type LiveSource = 'github-live' | 'obsidian-daily' | 'snapshot';
+
 export interface LiveStatus {
   state: 'loading' | 'syncing' | 'live' | 'snapshot' | 'error';
+  source?: LiveSource;
   syncedAt: string | null;
   latestDate: string | null;
   message?: string;
@@ -55,6 +59,7 @@ export interface DailySeriesPoint {
   rollingAvg7d: number;
   rank: number | null;
   totalPlugins: number;
+  isLive?: boolean;
 }
 
 export interface LaunchSeries {
@@ -161,6 +166,7 @@ export interface DashboardAnalytics {
   currentDownloads: number;
   last24hDelta: number;
   last24hGrowthPct: number | null;
+  hasLiveIntraday: boolean;
   periodStartDownloads: number;
   periodDelta: number;
   periodGrowthPct: number | null;

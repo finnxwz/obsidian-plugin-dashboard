@@ -35,7 +35,7 @@ export function App() {
   const baseDatasetRef = useRef<HistoryDataset | null>(null);
   const syncAbortRef = useRef<AbortController | null>(null);
 
-  const runLiveSync = useCallback(async (sourceData: HistoryDataset) => {
+  const runLiveSync = useCallback(async (sourceData: HistoryDataset, forceRefresh = false) => {
     syncAbortRef.current?.abort();
     const controller = new AbortController();
     syncAbortRef.current = controller;
@@ -47,26 +47,28 @@ export function App() {
       state: 'syncing',
       syncedAt: null,
       latestDate: latestSnapshotDate,
-      message: 'Prüfe aktuelle Zahlen von obsidianmd/obsidian-releases …',
+      message: 'Prüfe Live-Zähler über GitHub-Releases …',
     });
 
     try {
-      const { dataset: merged, syncedAt } = await mergeLiveObsidianStats(
+      const { dataset: merged, syncedAt, source, message } = await mergeLiveObsidianStats(
         sourceData,
-        controller.signal
+        { forceRefresh, signal: controller.signal }
       );
       if (controller.signal.aborted) return;
       setDataset(merged);
       setLiveStatus({
         state: 'live',
+        source,
         syncedAt,
         latestDate: merged.history[merged.history.length - 1]?.date ?? latestSnapshotDate,
-        message: 'Live abgeglichen mit obsidianmd/obsidian-releases',
+        message,
       });
     } catch (err) {
       if (controller.signal.aborted) return;
       setLiveStatus({
         state: 'snapshot',
+        source: 'snapshot',
         syncedAt: null,
         latestDate: latestSnapshotDate,
         message:
@@ -125,7 +127,7 @@ export function App() {
 
   const handleManualRefresh = () => {
     if (baseDatasetRef.current) {
-      void runLiveSync(baseDatasetRef.current);
+      void runLiveSync(baseDatasetRef.current, true);
     } else {
       void loadAllData();
     }
@@ -188,6 +190,7 @@ export function App() {
                 totalLast24hDelta={analytics.last24hDelta}
                 totalLast24hGrowthPct={analytics.last24hGrowthPct}
                 portfolioSparkline={analytics.fullSeries.slice(-30).map((p) => p.downloads)}
+                hasLiveIntraday={analytics.hasLiveIntraday}
                 timeframe={timeframe}
                 timeframeLabel={analytics.timeframeLabel}
                 onSelectPlugin={(id) => setSelectedScope(id)}

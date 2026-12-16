@@ -62,6 +62,7 @@ function buildDailySeriesForScope(dataset: HistoryDataset, scope: SelectedScope)
     dailyDelta: number;
     rank: number | null;
     totalPlugins: number;
+    isLive?: boolean;
   }> = [];
 
   if (scope === 'all') {
@@ -85,6 +86,7 @@ function buildDailySeriesForScope(dataset: HistoryDataset, scope: SelectedScope)
         dailyDelta: totalDelta,
         rank: null,
         totalPlugins: snap.totalPlugins,
+        isLive: snap.isLive,
       });
     }
   } else {
@@ -100,6 +102,7 @@ function buildDailySeriesForScope(dataset: HistoryDataset, scope: SelectedScope)
         dailyDelta: delta,
         rank: entry.rank,
         totalPlugins: snap.totalPlugins,
+        isLive: snap.isLive,
       });
     }
   }
@@ -266,6 +269,7 @@ export function computeDashboardAnalytics(
   const filteredSeries = sliceByTimeframe(fullSeries, timeframe);
 
   const currentDownloads = fullSeries[fullSeries.length - 1]?.downloads ?? 0;
+  const hasLiveIntraday = Boolean(fullSeries[fullSeries.length - 1]?.isLive);
   const last24hDelta = fullSeries[fullSeries.length - 1]?.dailyDelta ?? 0;
   const prevDayDownloads =
     fullSeries.length >= 2 ? fullSeries[fullSeries.length - 2].downloads : 0;
@@ -273,7 +277,8 @@ export function computeDashboardAnalytics(
     prevDayDownloads > 0 ? (last24hDelta / prevDayDownloads) * 100 : null;
 
   // Baseline for period delta: point immediately BEFORE filteredSeries[0], if available
-  const firstFilteredIdx = fullSeries.findIndex((pt) => pt.date === filteredSeries[0]?.date);
+  const firstFilteredIdx =
+    filteredSeries.length > 0 ? fullSeries.indexOf(filteredSeries[0]) : -1;
   const periodStartDownloads =
     timeframe === 'all'
       ? 0
@@ -297,14 +302,15 @@ export function computeDashboardAnalytics(
   const avgPerDayPeriod =
     filteredSeries.reduce((acc, pt) => acc + pt.dailyDelta, 0) / activePeriodDays;
 
-  const last30 = fullSeries.slice(-30);
+  const completedSeries = fullSeries.filter((pt) => !pt.isLive);
+  const last30 = completedSeries.slice(-30);
   const avgPerDay30d =
     last30.length > 0
       ? last30.reduce((acc, pt) => acc + pt.dailyDelta, 0) / last30.length
       : 0;
 
-  // Pace based on recent 14 days (falls back to 30d) for a responsive "alle X Std. Y Min." insight
-  const recentWindow = fullSeries.slice(-14);
+  // Pace based on recent 14 completed days (falls back to 30d) for a steady "alle X Std. Y Min." insight
+  const recentWindow = completedSeries.slice(-14);
   const recentAvg =
     recentWindow.length > 0
       ? recentWindow.reduce((acc, pt) => acc + pt.dailyDelta, 0) / recentWindow.length
@@ -346,15 +352,15 @@ export function computeDashboardAnalytics(
     }
   }
 
-  // 7-day momentum: last 7 days vs prior 7 days
+  // 7-day momentum: last 7 completed days vs prior 7 completed days (apples-to-apples)
   let momentum = { last7d: 0, prev7d: 0, changePct: null as number | null, available: false };
-  if (fullSeries.length >= 14) {
-    const last7d = fullSeries.slice(-7).reduce((acc, p) => acc + p.dailyDelta, 0);
-    const prev7d = fullSeries.slice(-14, -7).reduce((acc, p) => acc + p.dailyDelta, 0);
+  if (completedSeries.length >= 14) {
+    const last7d = completedSeries.slice(-7).reduce((acc, p) => acc + p.dailyDelta, 0);
+    const prev7d = completedSeries.slice(-14, -7).reduce((acc, p) => acc + p.dailyDelta, 0);
     const changePct = prev7d > 0 ? ((last7d - prev7d) / prev7d) * 100 : null;
     momentum = { last7d, prev7d, changePct, available: true };
-  } else if (fullSeries.length > 0) {
-    const last7d = fullSeries.slice(-7).reduce((acc, p) => acc + p.dailyDelta, 0);
+  } else if (completedSeries.length > 0) {
+    const last7d = completedSeries.slice(-7).reduce((acc, p) => acc + p.dailyDelta, 0);
     momentum = { last7d, prev7d: 0, changePct: null, available: false };
   }
 
@@ -522,6 +528,7 @@ export function computeDashboardAnalytics(
     currentDownloads,
     last24hDelta,
     last24hGrowthPct,
+    hasLiveIntraday,
     periodStartDownloads,
     periodDelta,
     periodGrowthPct,

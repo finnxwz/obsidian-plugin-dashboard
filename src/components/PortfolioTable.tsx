@@ -18,6 +18,7 @@ interface PortfolioTableProps {
   totalLast24hDelta: number;
   totalLast24hGrowthPct: number | null;
   portfolioSparkline: number[];
+  hasLiveIntraday?: boolean;
   timeframe: TimeframeKey;
   timeframeLabel: string;
   onSelectPlugin: (pluginId: string) => void;
@@ -31,6 +32,7 @@ export function PortfolioTable({
   totalLast24hDelta,
   totalLast24hGrowthPct,
   portfolioSparkline,
+  hasLiveIntraday = false,
   timeframe,
   timeframeLabel,
   onSelectPlugin,
@@ -65,7 +67,7 @@ export function PortfolioTable({
                 Gesamt
               </th>
               <th scope="col" className="whitespace-nowrap px-2 py-2.5 text-right font-medium">
-                {timeframe === 'all' ? '24 Stunden' : 'Zuwachs'}
+                {timeframe === 'all' ? (hasLiveIntraday ? 'Heute' : '24 Stunden') : 'Zuwachs'}
               </th>
               <th scope="col" className="px-2 py-2.5 text-right font-medium">
                 Rang

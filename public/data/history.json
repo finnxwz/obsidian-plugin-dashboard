@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15T19:46:57.427Z",
-  "sourceCommit": "39dfcf17cc649459437ffb8c57df807479f95c48",
+  "generatedAt": "2026-12-16T09:31:41.838Z",
+  "sourceCommit": "fce35ca9da2329f11da886385bad9b0ce0aa4734",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -20,63 +20,63 @@
       "firstSeen": "2026-11-02"
     },
     {
-      "id": "tidytasks",
-      "name": "TidyTasks",
-      "author": "Finn-Christopher Krause",
-      "description": "Automatically move completed tasks to the bottom of each Markdown task list, keeping subtasks attached and surrounding text in place.",
-      "repo": "finnxwz/tidytasks",
-      "firstSeen": "2026-10-13"
-    },
-    {
       "id": "mediahide",
       "name": "Mediahide",
       "author": "Finn-Christopher Krause",
       "description": "Automatically hide photos and other media in the file explorer, toggleable anytime.",
       "repo": "finnxwz/mediahide",
       "firstSeen": "2026-11-29"
+    },
+    {
+      "id": "tidytasks",
+      "name": "TidyTasks",
+      "author": "Finn-Christopher Krause",
+      "description": "Automatically move completed tasks to the bottom of each Markdown task list, keeping subtasks attached and surrounding text in place.",
+      "repo": "finnxwz/tidytasks",
+      "firstSeen": "2026-10-13"
     }
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9107,
-      "totalPlugins": 11700,
-      "percentile": 77.8,
-      "nextRank": 9091,
+      "rank": 9144,
+      "totalPlugins": 11742,
+      "percentile": 77.9,
+      "nextRank": 9126,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wiki Paste"
+      "nextRankPluginName": "Writing Better"
     },
     "notemoji": {
-      "rank": 7198,
-      "totalPlugins": 11700,
-      "percentile": 61.5,
-      "nextRank": 7190,
+      "rank": 7170,
+      "totalPlugins": 11742,
+      "percentile": 61.1,
+      "nextRank": 7165,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Nux Exporter"
+      "nextRankPluginName": "Self-Hosted Vault Sync"
     },
     "cloudboard": {
-      "rank": 8415,
-      "totalPlugins": 11700,
-      "percentile": 71.9,
-      "nextRank": 8396,
+      "rank": 8259,
+      "totalPlugins": 11742,
+      "percentile": 70.3,
+      "nextRank": 8245,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Word Scalpel"
+      "nextRankPluginName": "Tasky"
     },
     "mediahide": {
-      "rank": 9169,
-      "totalPlugins": 11700,
-      "percentile": 78.4,
-      "nextRank": 9149,
+      "rank": 9126,
+      "totalPlugins": 11742,
+      "percentile": 77.7,
+      "nextRank": 9105,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wallvia"
+      "nextRankPluginName": "YouTube LLM Summarizer"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5587,
-    "totalPlugins": 11700,
-    "percentile": 47.8,
-    "nextRank": 5586,
+    "rank": 5558,
+    "totalPlugins": 11742,
+    "percentile": 47.3,
+    "nextRank": 5556,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Automatic Mood History"
+    "nextRankPluginName": "e-Daiary"
   },
   "history": [
     {
@@ -1196,6 +1196,28 @@
         "mediahide": {
           "downloads": 113,
           "rank": 9169
+        }
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "totalPlugins": 11742,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 116,
+          "rank": 9144
+        },
+        "notemoji": {
+          "downloads": 270,
+          "rank": 7170
+        },
+        "cloudboard": {
+          "downloads": 171,
+          "rank": 8259
+        },
+        "mediahide": {
+          "downloads": 117,
+          "rank": 9126
         }
       }
     }

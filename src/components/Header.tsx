@@ -26,18 +26,25 @@ export function Header({
   isDark,
   onToggleTheme,
 }: HeaderProps) {
-  const statusDotColor =
-    liveStatus.state === 'live'
-      ? 'bg-[var(--accent-gain)]'
-      : liveStatus.state === 'syncing'
-      ? 'bg-[var(--accent-gain)] animate-pulse'
-      : 'bg-[var(--text-tertiary)]';
+  const isGitHubLive = liveStatus.state === 'live' && liveStatus.source === 'github-live';
+  const isObsidianFallback =
+    liveStatus.state === 'live' && liveStatus.source === 'obsidian-daily';
+
+  const statusDotColor = isGitHubLive
+    ? 'bg-[var(--accent-gain)]'
+    : liveStatus.state === 'syncing'
+    ? 'bg-[var(--accent-gain)] animate-pulse'
+    : isObsidianFallback
+    ? 'bg-amber-500'
+    : 'bg-[var(--text-tertiary)]';
 
   const statusText =
     liveStatus.state === 'syncing'
       ? 'Synchronisiere …'
-      : liveStatus.state === 'live'
+      : isGitHubLive
       ? `Live · ${formatRelativeTime(liveStatus.syncedAt)}`
+      : isObsidianFallback && liveStatus.latestDate
+      ? `Obsidian-Stand · ${formatDateNumeric(liveStatus.latestDate)}`
       : liveStatus.latestDate
       ? `Snapshot · ${formatDateNumeric(liveStatus.latestDate)}`
       : 'Snapshot';

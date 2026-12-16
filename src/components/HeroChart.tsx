@@ -312,8 +312,12 @@ export function HeroChart({
       heroPrimaryValue = formatNumber(scrubbedPoint.downloads);
       if (timeframe === 'all') {
         heroDeltaPositive = scrubbedPoint.dailyDelta > 0;
-        heroDeltaValue = `${formatSignedNumber(scrubbedPoint.dailyDelta)} an diesem Tag`;
-        heroContextLabel = formatWeekdayDate(scrubbedPoint.date);
+        heroDeltaValue = scrubbedPoint.isLive
+          ? `${formatSignedNumber(scrubbedPoint.dailyDelta)} seit 01:15 Uhr`
+          : `${formatSignedNumber(scrubbedPoint.dailyDelta)} an diesem Tag`;
+        heroContextLabel = scrubbedPoint.isLive
+          ? 'Heute (live)'
+          : formatWeekdayDate(scrubbedPoint.date);
       } else {
         const deltaFromStart = scrubbedPoint.downloads - analytics.periodStartDownloads;
         const pctFromStart =
@@ -338,7 +342,9 @@ export function HeroChart({
               analytics.last24hGrowthPct
             )})`
           : formatSignedNumber(analytics.last24hDelta);
-      heroContextLabel = 'Letzte 24 Stunden';
+      heroContextLabel = analytics.hasLiveIntraday
+        ? 'Heute (seit ca. 01:15 Uhr)'
+        : 'Letzte 24 Stunden';
     } else {
       heroPrimaryValue = formatNumber(analytics.currentDownloads);
       heroDeltaPositive = analytics.periodDelta >= 0;
@@ -630,7 +636,7 @@ export function HeroChart({
 
                   return (
                     <rect
-                      key={pt.date}
+                      key={`${pt.date}-${idx}`}
                       x={x - activeBarWidth / 2}
                       y={yVal}
                       width={activeBarWidth}
