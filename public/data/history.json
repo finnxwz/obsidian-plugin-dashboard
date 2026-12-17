@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T11:54:14.883Z",
-  "sourceCommit": "fce35ca9da2329f11da886385bad9b0ce0aa4734",
+  "generatedAt": "2026-12-17T06:26:56.493Z",
+  "sourceCommit": "3be9d70c73839d0a8dcc39b4eef1284ade052b53",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9144,
-      "totalPlugins": 11742,
-      "percentile": 77.9,
-      "nextRank": 9126,
+      "rank": 9160,
+      "totalPlugins": 11779,
+      "percentile": 77.8,
+      "nextRank": 9139,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Writing Better"
+      "nextRankPluginName": "Wallvia"
     },
     "notemoji": {
-      "rank": 7170,
-      "totalPlugins": 11742,
-      "percentile": 61.1,
-      "nextRank": 7165,
+      "rank": 7143,
+      "totalPlugins": 11779,
+      "percentile": 60.6,
+      "nextRank": 7135,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Self-Hosted Vault Sync"
+      "nextRankPluginName": "XU Quick CodeBlock"
     },
     "cloudboard": {
-      "rank": 8259,
-      "totalPlugins": 11742,
-      "percentile": 70.3,
-      "nextRank": 8245,
+      "rank": 8239,
+      "totalPlugins": 11779,
+      "percentile": 69.9,
+      "nextRank": 8223,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Tasky"
+      "nextRankPluginName": "xiaoji"
     },
     "mediahide": {
-      "rank": 9126,
-      "totalPlugins": 11742,
-      "percentile": 77.7,
-      "nextRank": 9105,
+      "rank": 9017,
+      "totalPlugins": 11779,
+      "percentile": 76.6,
+      "nextRank": 9007,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "YouTube LLM Summarizer"
+      "nextRankPluginName": "Unfinished Todo Highlighter"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5558,
-    "totalPlugins": 11742,
-    "percentile": 47.3,
-    "nextRank": 5556,
-    "downloadsToNextRank": 1,
-    "nextRankPluginName": "e-Daiary"
+    "rank": 5518,
+    "totalPlugins": 11779,
+    "percentile": 46.8,
+    "nextRank": 5515,
+    "downloadsToNextRank": 2,
+    "nextRankPluginName": "SafePassage"
   },
   "history": [
     {
@@ -1218,6 +1218,28 @@
         "mediahide": {
           "downloads": 117,
           "rank": 9126
+        }
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "totalPlugins": 11779,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 117,
+          "rank": 9160
+        },
+        "notemoji": {
+          "downloads": 276,
+          "rank": 7143
+        },
+        "cloudboard": {
+          "downloads": 174,
+          "rank": 8239
+        },
+        "mediahide": {
+          "downloads": 124,
+          "rank": 9017
         }
       }
     }
