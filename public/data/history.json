@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T06:26:56.493Z",
-  "sourceCommit": "3be9d70c73839d0a8dcc39b4eef1284ade052b53",
+  "generatedAt": "2026-12-18T05:47:56.914Z",
+  "sourceCommit": "c718fda56cb6b3e46d70baa88b626f3329daf59d",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9160,
-      "totalPlugins": 11779,
-      "percentile": 77.8,
-      "nextRank": 9139,
+      "rank": 9156,
+      "totalPlugins": 11818,
+      "percentile": 77.5,
+      "nextRank": 9140,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wallvia"
+      "nextRankPluginName": "Writing Better"
     },
     "notemoji": {
-      "rank": 7143,
-      "totalPlugins": 11779,
-      "percentile": 60.6,
-      "nextRank": 7135,
+      "rank": 7080,
+      "totalPlugins": 11818,
+      "percentile": 59.9,
+      "nextRank": 7072,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "XU Quick CodeBlock"
+      "nextRankPluginName": "Virtual Mount"
     },
     "cloudboard": {
-      "rank": 8239,
-      "totalPlugins": 11779,
-      "percentile": 69.9,
-      "nextRank": 8223,
+      "rank": 8093,
+      "totalPlugins": 11818,
+      "percentile": 68.5,
+      "nextRank": 8086,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "xiaoji"
+      "nextRankPluginName": "Skill Zip Export"
     },
     "mediahide": {
-      "rank": 9017,
-      "totalPlugins": 11779,
-      "percentile": 76.6,
-      "nextRank": 9007,
+      "rank": 8911,
+      "totalPlugins": 11818,
+      "percentile": 75.4,
+      "nextRank": 8894,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Unfinished Todo Highlighter"
+      "nextRankPluginName": "Word Segmentation"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5518,
-    "totalPlugins": 11779,
-    "percentile": 46.8,
-    "nextRank": 5515,
-    "downloadsToNextRank": 2,
-    "nextRankPluginName": "SafePassage"
+    "rank": 5471,
+    "totalPlugins": 11818,
+    "percentile": 46.3,
+    "nextRank": 5467,
+    "downloadsToNextRank": 1,
+    "nextRankPluginName": "Subnotes"
   },
   "history": [
     {
@@ -1240,6 +1240,28 @@
         "mediahide": {
           "downloads": 124,
           "rank": 9017
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "totalPlugins": 11818,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 118,
+          "rank": 9156
+        },
+        "notemoji": {
+          "downloads": 286,
+          "rank": 7080
+        },
+        "cloudboard": {
+          "downloads": 185,
+          "rank": 8093
+        },
+        "mediahide": {
+          "downloads": 131,
+          "rank": 8911
         }
       }
     }
