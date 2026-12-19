@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T05:47:56.914Z",
-  "sourceCommit": "c718fda56cb6b3e46d70baa88b626f3329daf59d",
+  "generatedAt": "2026-12-19T05:39:04.180Z",
+  "sourceCommit": "ade715e90c501f464b73e087bf3c05b931f867c7",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9156,
-      "totalPlugins": 11818,
-      "percentile": 77.5,
-      "nextRank": 9140,
+      "rank": 9197,
+      "totalPlugins": 11851,
+      "percentile": 77.6,
+      "nextRank": 9176,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Writing Better"
+      "nextRankPluginName": "Weight BMI Tracker"
     },
     "notemoji": {
-      "rank": 7080,
-      "totalPlugins": 11818,
-      "percentile": 59.9,
-      "nextRank": 7072,
+      "rank": 7057,
+      "totalPlugins": 11851,
+      "percentile": 59.5,
+      "nextRank": 7046,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Virtual Mount"
+      "nextRankPluginName": "Zyx Plot"
     },
     "cloudboard": {
-      "rank": 8093,
-      "totalPlugins": 11818,
-      "percentile": 68.5,
-      "nextRank": 8086,
+      "rank": 7954,
+      "totalPlugins": 11851,
+      "percentile": 67.1,
+      "nextRank": 7938,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Skill Zip Export"
+      "nextRankPluginName": "Tropa"
     },
     "mediahide": {
-      "rank": 8911,
-      "totalPlugins": 11818,
-      "percentile": 75.4,
-      "nextRank": 8894,
+      "rank": 8724,
+      "totalPlugins": 11851,
+      "percentile": 73.6,
+      "nextRank": 8711,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Word Segmentation"
+      "nextRankPluginName": "Web-Obs Site Globe"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5471,
-    "totalPlugins": 11818,
-    "percentile": 46.3,
-    "nextRank": 5467,
+    "rank": 5408,
+    "totalPlugins": 11851,
+    "percentile": 45.6,
+    "nextRank": 5404,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Subnotes"
+    "nextRankPluginName": "Table Beautifier"
   },
   "history": [
     {
@@ -1262,6 +1262,28 @@
         "mediahide": {
           "downloads": 131,
           "rank": 8911
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "totalPlugins": 11851,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 118,
+          "rank": 9197
+        },
+        "notemoji": {
+          "downloads": 293,
+          "rank": 7057
+        },
+        "cloudboard": {
+          "downloads": 198,
+          "rank": 7954
+        },
+        "mediahide": {
+          "downloads": 144,
+          "rank": 8724
         }
       }
     }
