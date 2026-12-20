@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19T05:39:04.180Z",
-  "sourceCommit": "ade715e90c501f464b73e087bf3c05b931f867c7",
+  "generatedAt": "2026-12-20T05:31:48.195Z",
+  "sourceCommit": "b8a8d18ee23d0012e55a277957e82a678b54dc33",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9197,
-      "totalPlugins": 11851,
-      "percentile": 77.6,
-      "nextRank": 9176,
+      "rank": 9166,
+      "totalPlugins": 11901,
+      "percentile": 77,
+      "nextRank": 9148,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Weight BMI Tracker"
+      "nextRankPluginName": "Stashwise"
     },
     "notemoji": {
-      "rank": 7057,
-      "totalPlugins": 11851,
-      "percentile": 59.5,
-      "nextRank": 7046,
+      "rank": 6989,
+      "totalPlugins": 11901,
+      "percentile": 58.7,
+      "nextRank": 6987,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Zyx Plot"
+      "nextRankPluginName": "MakesPDF"
     },
     "cloudboard": {
-      "rank": 7954,
-      "totalPlugins": 11851,
-      "percentile": 67.1,
-      "nextRank": 7938,
+      "rank": 7830,
+      "totalPlugins": 11901,
+      "percentile": 65.8,
+      "nextRank": 7819,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Tropa"
+      "nextRankPluginName": "Veritas Howler - Note Proofreader"
     },
     "mediahide": {
-      "rank": 8724,
-      "totalPlugins": 11851,
-      "percentile": 73.6,
-      "nextRank": 8711,
+      "rank": 8598,
+      "totalPlugins": 11901,
+      "percentile": 72.2,
+      "nextRank": 8585,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Web-Obs Site Globe"
+      "nextRankPluginName": "Wave AI"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5408,
-    "totalPlugins": 11851,
-    "percentile": 45.6,
-    "nextRank": 5404,
+    "rank": 5334,
+    "totalPlugins": 11901,
+    "percentile": 44.8,
+    "nextRank": 5330,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Table Beautifier"
+    "nextRankPluginName": "Qiaomu UI Learn"
   },
   "history": [
     {
@@ -1284,6 +1284,28 @@
         "mediahide": {
           "downloads": 144,
           "rank": 8724
+        }
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "totalPlugins": 11901,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 121,
+          "rank": 9166
+        },
+        "notemoji": {
+          "downloads": 305,
+          "rank": 6989
+        },
+        "cloudboard": {
+          "downloads": 211,
+          "rank": 7830
+        },
+        "mediahide": {
+          "downloads": 154,
+          "rank": 8598
         }
       }
     }
