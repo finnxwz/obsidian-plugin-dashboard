@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T05:31:48.195Z",
-  "sourceCommit": "b8a8d18ee23d0012e55a277957e82a678b54dc33",
+  "generatedAt": "2026-12-21T06:06:55.193Z",
+  "sourceCommit": "db1ab602ae1adf76769a9739a7d3b7a7a27069ce",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9166,
-      "totalPlugins": 11901,
-      "percentile": 77,
-      "nextRank": 9148,
+      "rank": 9173,
+      "totalPlugins": 11929,
+      "percentile": 76.9,
+      "nextRank": 9153,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Stashwise"
+      "nextRankPluginName": "Word Pins"
     },
     "notemoji": {
-      "rank": 6989,
-      "totalPlugins": 11901,
-      "percentile": 58.7,
-      "nextRank": 6987,
+      "rank": 6967,
+      "totalPlugins": 11929,
+      "percentile": 58.4,
+      "nextRank": 6961,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "MakesPDF"
+      "nextRankPluginName": "Xi Qwen"
     },
     "cloudboard": {
-      "rank": 7830,
-      "totalPlugins": 11901,
-      "percentile": 65.8,
-      "nextRank": 7819,
+      "rank": 7787,
+      "totalPlugins": 11929,
+      "percentile": 65.3,
+      "nextRank": 7782,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Veritas Howler - Note Proofreader"
+      "nextRankPluginName": "Reading Ruler"
     },
     "mediahide": {
-      "rank": 8598,
-      "totalPlugins": 11901,
-      "percentile": 72.2,
-      "nextRank": 8585,
+      "rank": 8515,
+      "totalPlugins": 11929,
+      "percentile": 71.4,
+      "nextRank": 8497,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wave AI"
+      "nextRankPluginName": "VozNotas"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5334,
-    "totalPlugins": 11901,
-    "percentile": 44.8,
-    "nextRank": 5330,
+    "rank": 5304,
+    "totalPlugins": 11929,
+    "percentile": 44.5,
+    "nextRank": 5302,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Qiaomu UI Learn"
+    "nextRankPluginName": "ExcaliDash sync"
   },
   "history": [
     {
@@ -1306,6 +1306,28 @@
         "mediahide": {
           "downloads": 154,
           "rank": 8598
+        }
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "totalPlugins": 11929,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 121,
+          "rank": 9173
+        },
+        "notemoji": {
+          "downloads": 311,
+          "rank": 6967
+        },
+        "cloudboard": {
+          "downloads": 216,
+          "rank": 7787
+        },
+        "mediahide": {
+          "downloads": 160,
+          "rank": 8515
         }
       }
     }
