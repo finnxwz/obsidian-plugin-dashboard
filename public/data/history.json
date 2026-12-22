@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T06:06:55.193Z",
-  "sourceCommit": "db1ab602ae1adf76769a9739a7d3b7a7a27069ce",
+  "generatedAt": "2026-12-22T06:57:39.275Z",
+  "sourceCommit": "0f56b72d0c940de3e1444efa58922dec5254f520",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -38,45 +38,45 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9173,
-      "totalPlugins": 11929,
-      "percentile": 76.9,
-      "nextRank": 9153,
+      "rank": 9203,
+      "totalPlugins": 12007,
+      "percentile": 76.6,
+      "nextRank": 9180,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Word Pins"
+      "nextRankPluginName": "WeKnora Bridge"
     },
     "notemoji": {
-      "rank": 6967,
-      "totalPlugins": 11929,
-      "percentile": 58.4,
-      "nextRank": 6961,
+      "rank": 6986,
+      "totalPlugins": 12007,
+      "percentile": 58.2,
+      "nextRank": 6976,
       "downloadsToNextRank": 1,
       "nextRankPluginName": "Xi Qwen"
     },
     "cloudboard": {
-      "rank": 7787,
-      "totalPlugins": 11929,
-      "percentile": 65.3,
-      "nextRank": 7782,
+      "rank": 7728,
+      "totalPlugins": 12007,
+      "percentile": 64.4,
+      "nextRank": 7716,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Reading Ruler"
+      "nextRankPluginName": "VLMs OCR"
     },
     "mediahide": {
-      "rank": 8515,
-      "totalPlugins": 11929,
-      "percentile": 71.4,
-      "nextRank": 8497,
+      "rank": 8460,
+      "totalPlugins": 12007,
+      "percentile": 70.5,
+      "nextRank": 8444,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "VozNotas"
+      "nextRankPluginName": "Spoken"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5304,
-    "totalPlugins": 11929,
-    "percentile": 44.5,
-    "nextRank": 5302,
+    "rank": 5287,
+    "totalPlugins": 12007,
+    "percentile": 44,
+    "nextRank": 5285,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "ExcaliDash sync"
+    "nextRankPluginName": "Code Playground"
   },
   "history": [
     {
@@ -1328,6 +1328,28 @@
         "mediahide": {
           "downloads": 160,
           "rank": 8515
+        }
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "totalPlugins": 12007,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 121,
+          "rank": 9203
+        },
+        "notemoji": {
+          "downloads": 312,
+          "rank": 6986
+        },
+        "cloudboard": {
+          "downloads": 225,
+          "rank": 7728
+        },
+        "mediahide": {
+          "downloads": 166,
+          "rank": 8460
         }
       }
     }
