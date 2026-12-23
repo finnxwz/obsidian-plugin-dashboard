@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T06:57:39.275Z",
-  "sourceCommit": "0f56b72d0c940de3e1444efa58922dec5254f520",
+  "generatedAt": "2026-12-23T06:26:49.336Z",
+  "sourceCommit": "6042eb362ffd4a6e5cfaaa10395b0232a2429063",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -34,49 +34,57 @@
       "description": "Automatically move completed tasks to the bottom of each Markdown task list, keeping subtasks attached and surrounding text in place.",
       "repo": "finnxwz/tidytasks",
       "firstSeen": "2026-10-13"
+    },
+    {
+      "id": "tidylinks",
+      "name": "TidyLinks",
+      "author": "Finn-Christopher Krause",
+      "description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks directly in your vault.",
+      "repo": "finnxwz/tidylinks",
+      "firstSeen": "2026-12-23"
     }
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9203,
-      "totalPlugins": 12007,
-      "percentile": 76.6,
-      "nextRank": 9180,
+      "rank": 9198,
+      "totalPlugins": 12040,
+      "percentile": 76.4,
+      "nextRank": 9179,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "WeKnora Bridge"
+      "nextRankPluginName": "Transcript Refine"
     },
     "notemoji": {
-      "rank": 6986,
-      "totalPlugins": 12007,
-      "percentile": 58.2,
-      "nextRank": 6976,
+      "rank": 6968,
+      "totalPlugins": 12040,
+      "percentile": 57.9,
+      "nextRank": 6961,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Xi Qwen"
+      "nextRankPluginName": "Wiki Copilot"
     },
     "cloudboard": {
-      "rank": 7728,
-      "totalPlugins": 12007,
-      "percentile": 64.4,
-      "nextRank": 7716,
+      "rank": 7734,
+      "totalPlugins": 12040,
+      "percentile": 64.2,
+      "nextRank": 7728,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "VLMs OCR"
+      "nextRankPluginName": "Plainlist"
     },
     "mediahide": {
-      "rank": 8460,
-      "totalPlugins": 12007,
-      "percentile": 70.5,
-      "nextRank": 8444,
+      "rank": 8410,
+      "totalPlugins": 12040,
+      "percentile": 69.9,
+      "nextRank": 8398,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Spoken"
+      "nextRankPluginName": "Vault Connect Bridge"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5287,
-    "totalPlugins": 12007,
-    "percentile": 44,
-    "nextRank": 5285,
+    "rank": 5269,
+    "totalPlugins": 12040,
+    "percentile": 43.8,
+    "nextRank": 5267,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Code Playground"
+    "nextRankPluginName": "Periodic Notes Synthesizer"
   },
   "history": [
     {
@@ -1350,6 +1358,28 @@
         "mediahide": {
           "downloads": 166,
           "rank": 8460
+        }
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "totalPlugins": 12040,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 123,
+          "rank": 9198
+        },
+        "notemoji": {
+          "downloads": 316,
+          "rank": 6968
+        },
+        "cloudboard": {
+          "downloads": 226,
+          "rank": 7734
+        },
+        "mediahide": {
+          "downloads": 171,
+          "rank": 8410
         }
       }
     }
