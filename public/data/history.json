@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23T06:26:49.336Z",
-  "sourceCommit": "6042eb362ffd4a6e5cfaaa10395b0232a2429063",
+  "generatedAt": "2026-12-24T06:36:33.119Z",
+  "sourceCommit": "673fe01e23743df761e6eaa4ce753d35158b60c8",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -41,50 +41,58 @@
       "author": "Finn-Christopher Krause",
       "description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks directly in your vault.",
       "repo": "finnxwz/tidylinks",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-24"
     }
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9198,
-      "totalPlugins": 12040,
-      "percentile": 76.4,
-      "nextRank": 9179,
+      "rank": 9218,
+      "totalPlugins": 12089,
+      "percentile": 76.3,
+      "nextRank": 9197,
       "downloadsToNextRank": 1,
       "nextRankPluginName": "Transcript Refine"
     },
     "notemoji": {
-      "rank": 6968,
-      "totalPlugins": 12040,
-      "percentile": 57.9,
-      "nextRank": 6961,
+      "rank": 6975,
+      "totalPlugins": 12089,
+      "percentile": 57.7,
+      "nextRank": 6962,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wiki Copilot"
+      "nextRankPluginName": "Vault Arcade"
     },
     "cloudboard": {
-      "rank": 7734,
-      "totalPlugins": 12040,
-      "percentile": 64.2,
-      "nextRank": 7728,
+      "rank": 7686,
+      "totalPlugins": 12089,
+      "percentile": 63.6,
+      "nextRank": 7672,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Plainlist"
+      "nextRankPluginName": "Visual Feed"
     },
     "mediahide": {
-      "rank": 8410,
-      "totalPlugins": 12040,
-      "percentile": 69.9,
-      "nextRank": 8398,
+      "rank": 8258,
+      "totalPlugins": 12089,
+      "percentile": 68.3,
+      "nextRank": 8244,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Vault Connect Bridge"
+      "nextRankPluginName": "Spectacles Sync"
+    },
+    "tidylinks": {
+      "rank": 11854,
+      "totalPlugins": 12089,
+      "percentile": 98.1,
+      "nextRank": 11825,
+      "downloadsToNextRank": 1,
+      "nextRankPluginName": "XU Secret Vault"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5269,
-    "totalPlugins": 12040,
-    "percentile": 43.8,
-    "nextRank": 5267,
+    "rank": 5175,
+    "totalPlugins": 12089,
+    "percentile": 42.8,
+    "nextRank": 5173,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Periodic Notes Synthesizer"
+    "nextRankPluginName": "Graph Source Color"
   },
   "history": [
     {
@@ -1380,6 +1388,32 @@
         "mediahide": {
           "downloads": 171,
           "rank": 8410
+        }
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "totalPlugins": 12089,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 123,
+          "rank": 9218
+        },
+        "notemoji": {
+          "downloads": 318,
+          "rank": 6975
+        },
+        "cloudboard": {
+          "downloads": 232,
+          "rank": 7686
+        },
+        "mediahide": {
+          "downloads": 184,
+          "rank": 8258
+        },
+        "tidylinks": {
+          "downloads": 27,
+          "rank": 11854
         }
       }
     }
