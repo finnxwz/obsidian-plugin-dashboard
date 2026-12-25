@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T06:36:33.119Z",
-  "sourceCommit": "673fe01e23743df761e6eaa4ce753d35158b60c8",
+  "generatedAt": "2026-12-25T06:50:20.875Z",
+  "sourceCommit": "9a5ccf80e7b2b65f332219fab881606a6a9003b0",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9218,
-      "totalPlugins": 12089,
-      "percentile": 76.3,
-      "nextRank": 9197,
+      "rank": 9193,
+      "totalPlugins": 12143,
+      "percentile": 75.7,
+      "nextRank": 9169,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Transcript Refine"
+      "nextRankPluginName": "Wireloom"
     },
     "notemoji": {
-      "rank": 6975,
-      "totalPlugins": 12089,
-      "percentile": 57.7,
-      "nextRank": 6962,
+      "rank": 6989,
+      "totalPlugins": 12143,
+      "percentile": 57.6,
+      "nextRank": 6975,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Vault Arcade"
+      "nextRankPluginName": "YouTube for You"
     },
     "cloudboard": {
-      "rank": 7686,
-      "totalPlugins": 12089,
-      "percentile": 63.6,
-      "nextRank": 7672,
+      "rank": 7631,
+      "totalPlugins": 12143,
+      "percentile": 62.8,
+      "nextRank": 7620,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Visual Feed"
+      "nextRankPluginName": "Typecho Publisher"
     },
     "mediahide": {
-      "rank": 8258,
-      "totalPlugins": 12089,
-      "percentile": 68.3,
-      "nextRank": 8244,
+      "rank": 8157,
+      "totalPlugins": 12143,
+      "percentile": 67.2,
+      "nextRank": 8141,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Spectacles Sync"
+      "nextRankPluginName": "Underpowered Files"
     },
     "tidylinks": {
-      "rank": 11854,
-      "totalPlugins": 12089,
-      "percentile": 98.1,
-      "nextRank": 11825,
+      "rank": 11599,
+      "totalPlugins": 12143,
+      "percentile": 95.5,
+      "nextRank": 11565,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "XU Secret Vault"
+      "nextRankPluginName": "Zhami"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5175,
-    "totalPlugins": 12089,
-    "percentile": 42.8,
-    "nextRank": 5173,
+    "rank": 5125,
+    "totalPlugins": 12143,
+    "percentile": 42.2,
+    "nextRank": 5123,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Graph Source Color"
+    "nextRankPluginName": "Local Image Generator"
   },
   "history": [
     {
@@ -1414,6 +1414,32 @@
         "tidylinks": {
           "downloads": 27,
           "rank": 11854
+        }
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "totalPlugins": 12143,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 125,
+          "rank": 9193
+        },
+        "notemoji": {
+          "downloads": 318,
+          "rank": 6989
+        },
+        "cloudboard": {
+          "downloads": 239,
+          "rank": 7631
+        },
+        "mediahide": {
+          "downloads": 193,
+          "rank": 8157
+        },
+        "tidylinks": {
+          "downloads": 35,
+          "rank": 11599
         }
       }
     }
