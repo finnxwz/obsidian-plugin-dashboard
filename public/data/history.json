@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T06:50:20.875Z",
-  "sourceCommit": "9a5ccf80e7b2b65f332219fab881606a6a9003b0",
+  "generatedAt": "2026-12-26T06:31:02.767Z",
+  "sourceCommit": "7297df28e6e6424e36134a59701224fe04e38611",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9193,
-      "totalPlugins": 12143,
-      "percentile": 75.7,
-      "nextRank": 9169,
+      "rank": 9211,
+      "totalPlugins": 12179,
+      "percentile": 75.6,
+      "nextRank": 9192,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wireloom"
+      "nextRankPluginName": "Weight BMI Tracker"
     },
     "notemoji": {
-      "rank": 6989,
-      "totalPlugins": 12143,
-      "percentile": 57.6,
-      "nextRank": 6975,
+      "rank": 6967,
+      "totalPlugins": 12179,
+      "percentile": 57.2,
+      "nextRank": 6959,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "YouTube for You"
+      "nextRankPluginName": "Watch Later Synthesizer"
     },
     "cloudboard": {
-      "rank": 7631,
-      "totalPlugins": 12143,
-      "percentile": 62.8,
-      "nextRank": 7620,
+      "rank": 7570,
+      "totalPlugins": 12179,
+      "percentile": 62.2,
+      "nextRank": 7556,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Typecho Publisher"
+      "nextRankPluginName": "Writing Toolkit"
     },
     "mediahide": {
-      "rank": 8157,
-      "totalPlugins": 12143,
-      "percentile": 67.2,
-      "nextRank": 8141,
+      "rank": 8139,
+      "totalPlugins": 12179,
+      "percentile": 66.8,
+      "nextRank": 8127,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Underpowered Files"
+      "nextRankPluginName": "Uncommon Terminal"
     },
     "tidylinks": {
-      "rank": 11599,
-      "totalPlugins": 12143,
-      "percentile": 95.5,
-      "nextRank": 11565,
+      "rank": 11492,
+      "totalPlugins": 12179,
+      "percentile": 94.4,
+      "nextRank": 11453,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Zhami"
+      "nextRankPluginName": "Zotero Local Link"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5125,
-    "totalPlugins": 12143,
-    "percentile": 42.2,
-    "nextRank": 5123,
-    "downloadsToNextRank": 1,
-    "nextRankPluginName": "Local Image Generator"
+    "rank": 5093,
+    "totalPlugins": 12179,
+    "percentile": 41.8,
+    "nextRank": 5088,
+    "downloadsToNextRank": 3,
+    "nextRankPluginName": "Web Embed"
   },
   "history": [
     {
@@ -1440,6 +1440,32 @@
         "tidylinks": {
           "downloads": 35,
           "rank": 11599
+        }
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "totalPlugins": 12179,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 125,
+          "rank": 9211
+        },
+        "notemoji": {
+          "downloads": 322,
+          "rank": 6967
+        },
+        "cloudboard": {
+          "downloads": 247,
+          "rank": 7570
+        },
+        "mediahide": {
+          "downloads": 195,
+          "rank": 8139
+        },
+        "tidylinks": {
+          "downloads": 39,
+          "rank": 11492
         }
       }
     }
