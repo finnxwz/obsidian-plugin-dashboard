@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T06:31:02.767Z",
-  "sourceCommit": "7297df28e6e6424e36134a59701224fe04e38611",
+  "generatedAt": "2026-12-27T06:22:02.641Z",
+  "sourceCommit": "5ebcf8cbc1df642768d60ae05e5f4b576b14786f",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9211,
-      "totalPlugins": 12179,
-      "percentile": 75.6,
-      "nextRank": 9192,
+      "rank": 9219,
+      "totalPlugins": 12228,
+      "percentile": 75.4,
+      "nextRank": 9202,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Weight BMI Tracker"
+      "nextRankPluginName": "Wireloom"
     },
     "notemoji": {
-      "rank": 6967,
-      "totalPlugins": 12179,
-      "percentile": 57.2,
-      "nextRank": 6959,
+      "rank": 6913,
+      "totalPlugins": 12228,
+      "percentile": 56.5,
+      "nextRank": 6910,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Watch Later Synthesizer"
+      "nextRankPluginName": "OmniSync GDrive"
     },
     "cloudboard": {
-      "rank": 7570,
-      "totalPlugins": 12179,
-      "percentile": 62.2,
-      "nextRank": 7556,
+      "rank": 7542,
+      "totalPlugins": 12228,
+      "percentile": 61.7,
+      "nextRank": 7531,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Writing Toolkit"
+      "nextRankPluginName": "Video Learning Notes"
     },
     "mediahide": {
-      "rank": 8139,
-      "totalPlugins": 12179,
-      "percentile": 66.8,
-      "nextRank": 8127,
+      "rank": 8150,
+      "totalPlugins": 12228,
+      "percentile": 66.7,
+      "nextRank": 8135,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Uncommon Terminal"
+      "nextRankPluginName": "Writing Better"
     },
     "tidylinks": {
-      "rank": 11492,
-      "totalPlugins": 12179,
-      "percentile": 94.4,
-      "nextRank": 11453,
+      "rank": 11520,
+      "totalPlugins": 12228,
+      "percentile": 94.2,
+      "nextRank": 11480,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Zotero Local Link"
+      "nextRankPluginName": "Virtual Table"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5093,
-    "totalPlugins": 12179,
-    "percentile": 41.8,
-    "nextRank": 5088,
-    "downloadsToNextRank": 3,
-    "nextRankPluginName": "Web Embed"
+    "rank": 5067,
+    "totalPlugins": 12228,
+    "percentile": 41.4,
+    "nextRank": 5066,
+    "downloadsToNextRank": 1,
+    "nextRankPluginName": "Repertoire"
   },
   "history": [
     {
@@ -1466,6 +1466,32 @@
         "tidylinks": {
           "downloads": 39,
           "rank": 11492
+        }
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "totalPlugins": 12228,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 126,
+          "rank": 9219
+        },
+        "notemoji": {
+          "downloads": 332,
+          "rank": 6913
+        },
+        "cloudboard": {
+          "downloads": 251,
+          "rank": 7542
+        },
+        "mediahide": {
+          "downloads": 196,
+          "rank": 8150
+        },
+        "tidylinks": {
+          "downloads": 39,
+          "rank": 11520
         }
       }
     }
