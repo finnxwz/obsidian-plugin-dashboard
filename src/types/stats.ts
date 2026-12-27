@@ -19,6 +19,14 @@ export interface DailySnapshot {
   isLive?: boolean;
 }
 
+export interface EcosystemTierTarget {
+  label: string; // e.g. 'Top 50 %'
+  targetPercentile: number;
+  targetRank: number;
+  targetDownloads: number;
+  downloadsRemaining: number;
+}
+
 export interface EcosystemGap {
   rank: number;
   totalPlugins: number;
@@ -26,6 +34,22 @@ export interface EcosystemGap {
   nextRank: number | null;
   downloadsToNextRank: number | null;
   nextRankPluginName?: string | null;
+  nextTierTarget?: EcosystemTierTarget | null;
+}
+
+export interface PluginRelease {
+  pluginId: string;
+  pluginName: string;
+  tag: string;
+  name: string;
+  publishedDate: string | null; // YYYY-MM-DD (null in Obsidian fallback)
+  publishedAt: string | null;
+  manifestDownloads: number;
+  mainJsDownloads: number | null;
+  stylesCssDownloads: number | null;
+  isLatest: boolean;
+  url: string | null;
+  source: 'github' | 'obsidian';
 }
 
 export interface HistoryDataset {
@@ -36,11 +60,15 @@ export interface HistoryDataset {
   ecosystem: Record<string, EcosystemGap>;
   portfolioRankEquivalent: EcosystemGap | null;
   history: DailySnapshot[];
+  releases?: Record<string, PluginRelease[]>;
 }
 
 export type TimeframeKey = '7d' | '30d' | '90d' | '1y' | 'all';
 export type ChartMode = 'cumulative' | 'daily' | 'launch';
+export type DailyGranularity = 'day' | 'week' | 'month';
 export type SelectedScope = 'all' | string;
+export type PortfolioSortKey = 'downloads' | 'delta' | 'rank' | 'share' | 'name';
+export type SortDirection = 'asc' | 'desc';
 
 export type LiveSource = 'github-live' | 'obsidian-daily' | 'snapshot';
 
@@ -60,6 +88,51 @@ export interface DailySeriesPoint {
   rank: number | null;
   totalPlugins: number;
   isLive?: boolean;
+}
+
+export interface PluginSplitSeries {
+  pluginId: string;
+  name: string;
+  color: string;
+  points: Array<{
+    date: string;
+    downloads: number;
+    dailyDelta: number;
+    isLive?: boolean;
+  }>;
+}
+
+export interface AggregatedDeltaBucket {
+  key: string;
+  label: string;
+  fullLabel: string;
+  startDate: string;
+  endDate: string;
+  delta: number;
+  cumulativeEnd: number;
+  rollingAvg: number;
+  isLive?: boolean;
+  isPartial?: boolean;
+  byPlugin: Array<{
+    pluginId: string;
+    name: string;
+    color: string;
+    delta: number;
+  }>;
+  releases: PluginRelease[];
+}
+
+export interface ForecastProjection {
+  reachesMilestone: boolean;
+  targetDownloads: number;
+  milestoneValue: number;
+  estimatedDate: string;
+  estimatedDaysLeft: number;
+  dailyRate: number;
+  points: Array<{
+    date: string;
+    downloads: number;
+  }>;
 }
 
 export interface LaunchSeries {
@@ -90,6 +163,7 @@ export interface PortfolioPluginSummary {
   rankChangeSinceStart: number | null;
   percentile: number | null;
   sparkline: number[];
+  latestReleaseTag: string | null;
 }
 
 export interface PortfolioHighlights {
@@ -150,10 +224,18 @@ export interface WeekdayBucket {
 export interface HeatmapDay {
   date: string;
   delta: number;
+  liveExtraDelta?: number;
   cumulative: number;
   level: 0 | 1 | 2 | 3 | 4;
   weekdayIndex: number; // 0 = Mo ... 6 = So
   inScope: boolean;
+  releases: PluginRelease[];
+}
+
+export interface VisitDeltaInfo {
+  deltaDownloads: number;
+  previousTotal: number;
+  previousVisitedAt: string;
 }
 
 export interface DashboardAnalytics {
@@ -162,7 +244,11 @@ export interface DashboardAnalytics {
   timeframe: TimeframeKey;
   timeframeLabel: string;
   fullSeries: DailySeriesPoint[];
+  completedSeries: DailySeriesPoint[];
   filteredSeries: DailySeriesPoint[];
+  splitSeries: PluginSplitSeries[];
+  releasesInScope: PluginRelease[];
+  activePluginReleases: PluginRelease[];
   currentDownloads: number;
   last24hDelta: number;
   last24hGrowthPct: number | null;
@@ -174,7 +260,7 @@ export interface DashboardAnalytics {
   avgPerDay30d: number;
   paceMinutesPerDownload: number | null;
   currentStreakDays: number;
-  bestDay: { date: string; delta: number } | null;
+  bestDay: { date: string; delta: number; isLive?: boolean } | null;
   bestWeek: { startDate: string; endDate: string; total: number } | null;
   momentum: {
     last7d: number;
@@ -187,6 +273,7 @@ export interface DashboardAnalytics {
   rankChangeSinceStart: number | null;
   rankHistory: Array<{ date: string; rank: number; totalPlugins: number }>;
   milestones: MilestoneInfo;
+  forecast: ForecastProjection | null;
   portfolioSummary: PortfolioPluginSummary[];
   launchSeries: LaunchSeries[];
   heatmapDays: HeatmapDay[];

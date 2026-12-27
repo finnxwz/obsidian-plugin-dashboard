@@ -40,6 +40,22 @@ const monthShortFormatter = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'UTC',
 });
 
+const monthYearFormatter = new Intl.DateTimeFormat('de-DE', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const localTimeFormatter = new Intl.DateTimeFormat('de-DE', {
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+const localShortDateFormatter = new Intl.DateTimeFormat('de-DE', {
+  day: 'numeric',
+  month: 'short',
+});
+
 export function parseUtcDate(dateStr: string): Date {
   return new Date(`${dateStr}T00:00:00Z`);
 }
@@ -89,6 +105,10 @@ export function formatMonthShort(dateStr: string): string {
   return monthShortFormatter.format(parseUtcDate(dateStr));
 }
 
+export function formatMonthYear(dateStr: string): string {
+  return monthYearFormatter.format(parseUtcDate(dateStr));
+}
+
 export function formatTempo(minutesPerDownload: number | null): string {
   if (minutesPerDownload === null || !Number.isFinite(minutesPerDownload) || minutesPerDownload <= 0) {
     return 'noch kein Schnitt';
@@ -104,9 +124,6 @@ export function formatTempo(minutesPerDownload: number | null): string {
     return `alle ${hours}\u00A0Std. ${mins}\u00A0Min.`;
   }
   const days = minutesPerDownload / (24 * 60);
-  if (days < 2) {
-    return `alle ${oneDecimalFormatter.format(days)}\u00A0Tage`;
-  }
   return `alle ${oneDecimalFormatter.format(days)}\u00A0Tage`;
 }
 
@@ -121,4 +138,26 @@ export function formatRelativeTime(isoString: string | null): string {
   if (hours < 24) return `vor ${hours}\u00A0Std.`;
   const days = Math.floor(hours / 24);
   return `vor ${days}\u00A0Tagen`;
+}
+
+export function formatVisitTimestamp(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'letztem Besuch';
+  const now = new Date();
+  const isToday =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday =
+    date.getFullYear() === yesterday.getFullYear() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getDate() === yesterday.getDate();
+
+  const time = localTimeFormatter.format(date);
+  if (isToday) return `heute ${time} Uhr`;
+  if (isYesterday) return `gestern ${time} Uhr`;
+  return `${localShortDateFormatter.format(date)}, ${time} Uhr`;
 }

@@ -77,7 +77,6 @@ export function EcosystemMilestonesPanel({
 
   return (
     <div className="flex h-full flex-col gap-5">
-      {/* Top block: Real Ecosystem Rank (single plugin) OR Real Portfolio Highlights (all plugins) */}
       {activePlugin ? (
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-4 sm:p-5">
           <div className="flex items-baseline justify-between gap-2">
@@ -121,26 +120,51 @@ export function EcosystemMilestonesPanel({
                 </div>
               </div>
 
-              {ecosystem.downloadsToNextRank !== null && ecosystem.nextRank !== null && (
-                <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Noch{' '}
-                  <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
-                    {formatNumber(ecosystem.downloadsToNextRank)}{' '}
-                    {ecosystem.downloadsToNextRank === 1 ? 'Download' : 'Downloads'}
-                  </strong>{' '}
-                  bis Platz{' '}
-                  <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
-                    #{formatNumber(ecosystem.nextRank)}
-                  </strong>
-                  {rankJumpCount !== null && rankJumpCount > 1 && (
-                    <span className="tabular-nums text-[var(--accent-gain)]">
-                      {' '}
-                      (+{formatNumber(rankJumpCount)} Plätze)
+              <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {ecosystem.downloadsToNextRank !== null && ecosystem.nextRank !== null && (
+                  <div>
+                    Noch{' '}
+                    <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
+                      {formatNumber(ecosystem.downloadsToNextRank)}{' '}
+                      {ecosystem.downloadsToNextRank === 1 ? 'Download' : 'Downloads'}
+                    </strong>{' '}
+                    bis Platz{' '}
+                    <strong className="tabular-nums font-semibold text-[var(--text-primary)]">
+                      #{formatNumber(ecosystem.nextRank)}
+                    </strong>
+                    {rankJumpCount !== null && rankJumpCount > 1 && (
+                      <span className="tabular-nums text-[var(--accent-gain)]">
+                        {' '}
+                        (+{formatNumber(rankJumpCount)} Plätze)
+                      </span>
+                    )}
+                    {ecosystem.nextRankPluginName && (
+                      <span className="text-[var(--text-tertiary)]">
+                        {' '}
+                        · vor dir: „{ecosystem.nextRankPluginName}“
+                      </span>
+                    )}
+                    .
+                  </div>
+                )}
+
+                {ecosystem.nextTierTarget && (
+                  <div className="flex items-baseline justify-between gap-2 rounded-lg bg-[var(--bg-canvas)]/75 px-2.5 py-2 text-[11.5px]">
+                    <span className="text-[var(--text-secondary)]">
+                      Nächste Etappe:{' '}
+                      <strong className="font-semibold text-[var(--text-primary)]">
+                        {ecosystem.nextTierTarget.label}
+                      </strong>{' '}
+                      <span className="tabular-nums text-[var(--text-tertiary)]">
+                        (#{formatNumber(ecosystem.nextTierTarget.targetRank)})
+                      </span>
                     </span>
-                  )}
-                  .
-                </div>
-              )}
+                    <span className="shrink-0 tabular-nums font-medium text-[var(--text-primary)]">
+                      noch {formatNumber(ecosystem.nextTierTarget.downloadsRemaining)}
+                    </span>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <p className="mt-2 text-xs text-[var(--text-tertiary)]">

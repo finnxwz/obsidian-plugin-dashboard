@@ -7,25 +7,38 @@ import { HeroChart } from './components/HeroChart';
 import { MetricStrip } from './components/MetricStrip';
 import { PortfolioTable } from './components/PortfolioTable';
 import { RankTrendPanel } from './components/RankTrendPanel';
+import { VersionsPanel } from './components/VersionsPanel';
 import { useTheme } from './hooks/useTheme';
 import type {
   ChartMode,
+  DailyGranularity,
   HistoryDataset,
   LiveStatus,
   SelectedScope,
   TimeframeKey,
+  VisitDeltaInfo,
 } from './types/stats';
 import { computeDashboardAnalytics } from './utils/analytics';
 import { formatDateFull } from './utils/format';
 import { loadStaticHistory, mergeLiveObsidianStats } from './utils/liveSync';
+import { readInitialUrlState, writeUrlState } from './utils/urlState';
+import { computeVisitDelta, readStoredVisit, writeStoredVisit } from './utils/visitTracker';
 
 export function App() {
   const { isDark, toggleTheme } = useTheme();
+  const initialUrl = useMemo(() => readInitialUrlState(), []);
+
   const [dataset, setDataset] = useState<HistoryDataset | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedScope, setSelectedScope] = useState<SelectedScope>('all');
-  const [timeframe, setTimeframe] = useState<TimeframeKey>('all');
-  const [chartMode, setChartMode] = useState<ChartMode>('cumulative');
+  const [selectedScope, setSelectedScope] = useState<SelectedScope>(initialUrl.scope);
+  const [timeframe, setTimeframe] = useState<TimeframeKey>(initialUrl.timeframe);
+  const [chartMode, setChartMode] = useState<ChartMode>(initialUrl.chartMode);
+  const [granularity, setGranularity] = useState<DailyGranularity>(initialUrl.granularity);
+  const [splitByPlugin, setSplitByPlugin] = useState<boolean>(initialUrl.splitByPlugin);
+  const [showForecast, setShowForecast] = useState<boolean>(initialUrl.showForecast);
+  const [showVersions, setShowVersions] = useState<boolean>(initialUrl.showVersions);
+  const [visitDelta, setVisitDelta] = useState<VisitDeltaInfo | null>(null);
+
   const [liveStatus, setLiveStatus] = useState<LiveStatus>({
     state: 'loading',
     syncedAt: null,
@@ -34,50 +47,87 @@ export function App() {
 
   const baseDatasetRef = useRef<HistoryDataset | null>(null);
   const syncAbortRef = useRef<AbortController | null>(null);
+  const previousVisitRef = useRef(readStoredVisit());
+  const visitRecordedRef = useRef(false);
 
-  const runLiveSync = useCallback(async (sourceData: HistoryDataset, forceRefresh = false) => {
-    syncAbortRef.current?.abort();
-    const controller = new AbortController();
-    syncAbortRef.current = controller;
-
-    const latestSnapshotDate =
-      sourceData.history[sourceData.history.length - 1]?.date ?? null;
-
-    setLiveStatus({
-      state: 'syncing',
-      syncedAt: null,
-      latestDate: latestSnapshotDate,
-      message: 'Prüfe Live-Zähler über GitHub-Releases …',
+  // Persist active filter state in URL query parameters
+  useEffect(() => {
+    writeUrlState({
+      scope: selectedScope,
+      timeframe,
+      chartMode,
+      granularity,
+      splitByPlugin,
+      showForecast,
+      showVersions,
     });
+  }, [selectedScope, timeframe, chartMode, granularity, splitByPlugin, showForecast, showVersions]);
 
-    try {
-      const { dataset: merged, syncedAt, source, message } = await mergeLiveObsidianStats(
-        sourceData,
-        { forceRefresh, signal: controller.signal }
-      );
-      if (controller.signal.aborted) return;
-      setDataset(merged);
+  const recordVisitIfSettled = useCallback((settledDataset: HistoryDataset) => {
+    const lastSnap = settledDataset.history[settledDataset.history.length - 1];
+    if (!lastSnap) return;
+    const total = settledDataset.plugins.reduce(
+      (sum, p) => sum + (lastSnap.plugins[p.id]?.downloads ?? 0),
+      0
+    );
+    if (total <= 0) return;
+
+    if (!visitRecordedRef.current) {
+      visitRecordedRef.current = true;
+      const delta = computeVisitDelta(previousVisitRef.current, total);
+      setVisitDelta(delta);
+    }
+    writeStoredVisit(total);
+  }, []);
+
+  const runLiveSync = useCallback(
+    async (sourceData: HistoryDataset, forceRefresh = false) => {
+      syncAbortRef.current?.abort();
+      const controller = new AbortController();
+      syncAbortRef.current = controller;
+
+      const latestSnapshotDate =
+        sourceData.history[sourceData.history.length - 1]?.date ?? null;
+
       setLiveStatus({
-        state: 'live',
-        source,
-        syncedAt,
-        latestDate: merged.history[merged.history.length - 1]?.date ?? latestSnapshotDate,
-        message,
-      });
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      setLiveStatus({
-        state: 'snapshot',
-        source: 'snapshot',
+        state: 'syncing',
         syncedAt: null,
         latestDate: latestSnapshotDate,
-        message:
-          err instanceof Error
-            ? `Fallback auf letzten täglichen Snapshot (${err.message})`
-            : 'Fallback auf letzten täglichen Snapshot',
+        message: 'Prüfe Live-Zähler & Versionen über GitHub …',
       });
-    }
-  }, []);
+
+      try {
+        const { dataset: merged, syncedAt, source, message } = await mergeLiveObsidianStats(
+          sourceData,
+          { forceRefresh, signal: controller.signal }
+        );
+        if (controller.signal.aborted) return;
+        setDataset(merged);
+        recordVisitIfSettled(merged);
+        setLiveStatus({
+          state: 'live',
+          source,
+          syncedAt,
+          latestDate: merged.history[merged.history.length - 1]?.date ?? latestSnapshotDate,
+          message,
+        });
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        recordVisitIfSettled(sourceData);
+        setLiveStatus({
+          state: 'snapshot',
+          source: 'snapshot',
+          syncedAt: null,
+          latestDate: latestSnapshotDate,
+          message:
+            err instanceof Error
+              ? `Fallback auf letzten täglichen Snapshot (${err.message})`
+              : 'Fallback auf letzten täglichen Snapshot',
+        });
+      }
+    },
+    [recordVisitIfSettled]
+  );
 
   const loadAllData = useCallback(async () => {
     setLoadError(null);
@@ -125,6 +175,15 @@ export function App() {
     return analytics.portfolioSummary.reduce((sum, p) => sum + p.currentDownloads, 0);
   }, [analytics]);
 
+  const portfolioSparkline = useMemo(() => {
+    if (!analytics) return [];
+    const base = analytics.completedSeries.slice(-30).map((p) => p.downloads);
+    if (analytics.hasLiveIntraday && base.length > 0) {
+      base[base.length - 1] = analytics.currentDownloads;
+    }
+    return base;
+  }, [analytics]);
+
   const handleManualRefresh = () => {
     if (baseDatasetRef.current) {
       void runLiveSync(baseDatasetRef.current, true);
@@ -168,12 +227,22 @@ export function App() {
           onChangeTimeframe={setTimeframe}
           chartMode={chartMode}
           onChangeChartMode={setChartMode}
+          granularity={granularity}
+          onChangeGranularity={setGranularity}
+          splitByPlugin={splitByPlugin}
+          onToggleSplitByPlugin={() => setSplitByPlugin((prev) => !prev)}
+          showForecast={showForecast}
+          onToggleForecast={() => setShowForecast((prev) => !prev)}
+          showVersions={showVersions}
+          onToggleVersions={() => setShowVersions((prev) => !prev)}
+          visitDelta={visitDelta}
+          onDismissVisitDelta={() => setVisitDelta(null)}
         />
 
         {/* TIER 2: Clean Hairline Supporting Metrics Strip */}
         <MetricStrip analytics={analytics} />
 
-        {/* TIER 3: Asymmetric Analytical Split (Portfolio/Rank History + Highlights/Ecosystem & Milestones) */}
+        {/* TIER 3: Asymmetric Analytical Split */}
         <section
           aria-label="Portfolio und Ökosystem"
           className="grid grid-cols-1 gap-6 py-8 lg:grid-cols-12 lg:items-stretch"
@@ -189,7 +258,7 @@ export function App() {
                 totalPeriodGrowthPct={analytics.periodGrowthPct}
                 totalLast24hDelta={analytics.last24hDelta}
                 totalLast24hGrowthPct={analytics.last24hGrowthPct}
-                portfolioSparkline={analytics.fullSeries.slice(-30).map((p) => p.downloads)}
+                portfolioSparkline={portfolioSparkline}
                 hasLiveIntraday={analytics.hasLiveIntraday}
                 timeframe={timeframe}
                 timeframeLabel={analytics.timeframeLabel}
@@ -206,6 +275,15 @@ export function App() {
           </div>
         </section>
 
+        {/* TIER 3B (Single plugin only): Versions & manifest.json vs main.js breakdown */}
+        {analytics.activePlugin && (
+          <VersionsPanel
+            pluginName={analytics.activePlugin.name}
+            versions={analytics.activePluginReleases}
+            isLoading={liveStatus.state === 'syncing' || liveStatus.state === 'loading'}
+          />
+        )}
+
         {/* TIER 4: Activity Heatmap & Weekday Pattern */}
         <ActivityPatterns analytics={analytics} />
 
@@ -221,7 +299,7 @@ export function App() {
             >
               obsidianmd/obsidian-releases
             </a>{' '}
-            · Automatischer täglicher Snapshot via GitHub Actions
+            &amp; GitHub · Automatischer täglicher Snapshot via GitHub Actions
           </div>
           <div className="tabular-nums">
             v{__APP_VERSION__} · {formatDateFull(__APP_VERSION_DATE__)}

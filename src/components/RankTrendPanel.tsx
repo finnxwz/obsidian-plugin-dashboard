@@ -38,7 +38,7 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
 
   const points = analytics.rankHistory;
   const plugin = analytics.activePlugin;
-  const height = 216;
+  const height = 204;
   const padTop = 18;
   const padBottom = 26;
   const padLeft = 56;
@@ -62,7 +62,6 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
     };
   }, [points]);
 
-  // Inverted Y-axis: lower rank number = higher on chart (climbing up)
   const toY = (rank: number) => {
     const span = Math.max(1, bounds.worstRank - bounds.bestRank);
     const ratio = (rank - bounds.bestRank) / span;
@@ -142,6 +141,14 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
           className="select-none"
           style={{ touchAction: 'pan-y' }}
           onPointerMove={(e) => {
+            const el = containerRef.current;
+            if (!el || points.length === 0) return;
+            const rect = el.getBoundingClientRect();
+            const relX = e.clientX - rect.left - padLeft;
+            const ratio = Math.min(1, Math.max(0, relX / plotW));
+            setHoverIdx(Math.round(ratio * (points.length - 1)));
+          }}
+          onPointerDown={(e) => {
             const el = containerRef.current;
             if (!el || points.length === 0) return;
             const rect = el.getBoundingClientRect();
@@ -243,7 +250,6 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
           </svg>
         </div>
 
-        {/* Key plugin lifecycle facts */}
         {plugin && (
           <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--border-subtle)] pt-3.5 text-xs">
             <div>

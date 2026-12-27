@@ -18,6 +18,7 @@
   --accent-gain-soft: rgba(0, 168, 107, 0.1);
   --accent-loss: #d9383a;
   --accent-loss-soft: rgba(217, 56, 58, 0.1);
+  --accent-version: #d3543e;
   --accent-obsidian: #7c3aed;
 
   --heatmap-0: #ebedf0;
@@ -47,6 +48,7 @@
   --accent-gain-soft: rgba(34, 197, 94, 0.14);
   --accent-loss: #f87171;
   --accent-loss-soft: rgba(248, 113, 113, 0.14);
+  --accent-version: #f97e67;
   --accent-obsidian: #a78bfa;
 
   --heatmap-0: #161b22;

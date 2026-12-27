@@ -49,41 +49,52 @@ export function Header({
       ? `Snapshot · ${formatDateNumeric(liveStatus.latestDate)}`
       : 'Snapshot';
 
+  const compactMobileStatus =
+    liveStatus.state === 'syncing'
+      ? 'Sync …'
+      : isGitHubLive
+      ? 'Live'
+      : isObsidianFallback
+      ? 'Obsidian'
+      : 'Snapshot';
+
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Top brand + controls bar */}
-        <div className="flex h-14 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex h-14 items-center justify-between gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => onSelectScope('all')}
-              className="group flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
+              className="group flex min-w-0 items-center gap-2.5 rounded-lg py-1 pr-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
             >
               <ObsidianLogo className="h-6 w-6 shrink-0 transition-transform duration-150 group-hover:scale-105" />
-              <span className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[16px]">
+              <span className="truncate text-[14.5px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[16px]">
                 Obsidian Plugins <span className="font-normal">Admin Dashboard</span>
               </span>
             </button>
-            <span className="hidden text-xs font-medium text-[var(--text-tertiary)] sm:inline">
+            <span className="hidden text-xs font-medium text-[var(--text-tertiary)] md:inline">
               @{githubUsername}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {/* Live status — visible on both mobile (compact) and desktop */}
             <div
-              className="hidden items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-secondary)] sm:flex"
+              className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-[var(--text-secondary)] sm:gap-2 sm:px-2.5"
               title={liveStatus.message || statusText}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${statusDotColor}`} />
-              <span className="tabular-nums">{statusText}</span>
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotColor}`} />
+              <span className="tabular-nums sm:hidden">{compactMobileStatus}</span>
+              <span className="hidden tabular-nums sm:inline">{statusText}</span>
             </div>
 
             <button
               type="button"
               onClick={onRefreshLive}
               disabled={liveStatus.state === 'syncing'}
-              aria-label="Live-Daten von Obsidian neu laden"
+              aria-label="Live-Daten von GitHub und Obsidian neu laden"
               title="Live-Daten aktualisieren"
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -142,6 +153,11 @@ export function Header({
                     : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: plugin.color }}
+                  aria-hidden="true"
+                />
                 <span>{plugin.meta.name}</span>
                 <span className="tabular-nums text-[12px] font-normal text-[var(--text-tertiary)]">
                   {formatNumber(plugin.currentDownloads)}

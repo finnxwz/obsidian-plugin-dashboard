@@ -62,7 +62,7 @@ export function MetricStrip({ analytics }: MetricStripProps) {
           </span>
           {bestDay && (
             <span className="tabular-nums text-xs text-[var(--text-secondary)]">
-              am {formatDateShort(bestDay.date)}
+              {bestDay.isLive ? 'heute (live)' : `am ${formatDateShort(bestDay.date)}`}
             </span>
           )}
         </div>

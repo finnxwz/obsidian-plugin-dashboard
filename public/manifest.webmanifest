@@ -1,0 +1,22 @@
+{
+  "name": "Obsidian Plugins Admin Dashboard",
+  "short_name": "Obsidian Stats",
+  "description": "Persönliches Analytics-Dashboard für die Obsidian Community-Plugins von finnxwz.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "de-DE",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

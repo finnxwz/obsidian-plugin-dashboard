@@ -1,10 +1,14 @@
+import { X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type {
   ChartMode,
+  DailyGranularity,
   DashboardAnalytics,
+  PluginRelease,
   TimeframeKey,
+  VisitDeltaInfo,
 } from '../types/stats';
-import { TIMEFRAME_OPTIONS } from '../utils/analytics';
+import { buildAggregatedDeltaBuckets, TIMEFRAME_OPTIONS } from '../utils/analytics';
 import {
   formatDateFull,
   formatDateShort,
@@ -12,6 +16,7 @@ import {
   formatNumber,
   formatSignedNumber,
   formatSignedPercent,
+  formatVisitTimestamp,
   formatWeekdayDate,
 } from '../utils/format';
 
@@ -21,12 +26,28 @@ interface HeroChartProps {
   onChangeTimeframe: (tf: TimeframeKey) => void;
   chartMode: ChartMode;
   onChangeChartMode: (mode: ChartMode) => void;
+  granularity: DailyGranularity;
+  onChangeGranularity: (g: DailyGranularity) => void;
+  splitByPlugin: boolean;
+  onToggleSplitByPlugin: () => void;
+  showForecast: boolean;
+  onToggleForecast: () => void;
+  showVersions: boolean;
+  onToggleVersions: () => void;
+  visitDelta: VisitDeltaInfo | null;
+  onDismissVisitDelta: () => void;
 }
 
 const CHART_MODES: Array<{ key: ChartMode; label: string }> = [
   { key: 'cumulative', label: 'Gesamt' },
   { key: 'daily', label: 'Zuwachs' },
   { key: 'launch', label: 'Seit Launch' },
+];
+
+const GRANULARITY_OPTIONS: Array<{ key: DailyGranularity; label: string }> = [
+  { key: 'day', label: 'Tag' },
+  { key: 'week', label: 'Woche' },
+  { key: 'month', label: 'Monat' },
 ];
 
 function computeNiceTicks(minVal: number, maxVal: number, count = 4): number[] {
@@ -59,10 +80,21 @@ export function HeroChart({
   onChangeTimeframe,
   chartMode,
   onChangeChartMode,
+  granularity,
+  onChangeGranularity,
+  splitByPlugin,
+  onToggleSplitByPlugin,
+  showForecast,
+  onToggleForecast,
+  showVersions,
+  onToggleVersions,
+  visitDelta,
+  onDismissVisitDelta,
 }: HeroChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [hoverForecast, setHoverForecast] = useState(false);
   const gradientId = useId().replace(/:/g, '');
 
   useEffect(() => {
@@ -80,31 +112,118 @@ export function HeroChart({
     return () => observer.disconnect();
   }, []);
 
-  // Reset scrub state when dataset slice or mode changes
   useEffect(() => {
     setHoverIdx(null);
-  }, [analytics.scope, timeframe, chartMode]);
+    setHoverForecast(false);
+  }, [analytics.scope, timeframe, chartMode, granularity, splitByPlugin, showForecast]);
 
   const series = analytics.filteredSeries;
+  const splitSeries = analytics.splitSeries;
   const launchSeries = analytics.launchSeries;
+  const isPortfolio = analytics.scope === 'all';
+  const isSplitCumulative = chartMode === 'cumulative' && isPortfolio && splitByPlugin;
+  const isStackedDaily = chartMode === 'daily' && isPortfolio && splitByPlugin;
+  const isForecastVisible =
+    chartMode === 'cumulative' && !isSplitCumulative && showForecast && Boolean(analytics.forecast);
+
+  const deltaBuckets = useMemo(
+    () => (chartMode === 'daily' ? buildAggregatedDeltaBuckets(analytics, granularity) : []),
+    [analytics, chartMode, granularity]
+  );
+
+  // Version markers mapped onto filteredSeries indices for cumulative chart
+  const cumulativeVersionMarkers = useMemo(() => {
+    if (chartMode !== 'cumulative' || series.length === 0) return [];
+    const dateToIdx = new Map<string, number>();
+    series.forEach((pt, idx) => {
+      if (!pt.isLive) dateToIdx.set(pt.date, idx);
+    });
+
+    const firstDate = series[0].date;
+    const lastDate = series[series.length - 1].date;
+    const grouped = new Map<number, PluginRelease[]>();
+
+    for (const rel of analytics.releasesInScope) {
+      if (!rel.publishedDate) continue;
+      if (rel.publishedDate < firstDate || rel.publishedDate > lastDate) continue;
+      let idx = dateToIdx.get(rel.publishedDate);
+      if (idx === undefined) {
+        idx = series.findIndex((pt) => !pt.isLive && pt.date >= rel.publishedDate!);
+        if (idx < 0) continue;
+      }
+      const list = grouped.get(idx);
+      if (list) list.push(rel);
+      else grouped.set(idx, [rel]);
+    }
+
+    return Array.from(grouped.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([seriesIdx, releases]) => ({
+        seriesIdx,
+        date: series[seriesIdx].date,
+        downloads: series[seriesIdx].downloads,
+        releases,
+      }));
+  }, [chartMode, series, analytics.releasesInScope]);
+
+  const hasVisibleVersions = useMemo(() => {
+    if (chartMode === 'cumulative') return cumulativeVersionMarkers.length > 0;
+    if (chartMode === 'daily') return deltaBuckets.some((b) => b.releases.length > 0);
+    return false;
+  }, [chartMode, cumulativeVersionMarkers, deltaBuckets]);
+
+  const versionLookupBySeriesIdx = useMemo(() => {
+    const map = new Map<number, PluginRelease[]>();
+    for (const m of cumulativeVersionMarkers) {
+      map.set(m.seriesIdx, m.releases);
+    }
+    return map;
+  }, [cumulativeVersionMarkers]);
+
   const isCompact = width < 540;
-  const height = isCompact ? 236 : 292;
-  const padTop = 18;
+  const height = isCompact ? 240 : 296;
+  const padTop = 22;
   const padBottom = 30;
   const padLeft = isCompact ? 38 : 48;
-  const padRight = chartMode === 'launch' ? (isCompact ? 78 : 112) : 14;
+  const padRight =
+    chartMode === 'launch' || isSplitCumulative
+      ? isCompact
+        ? 80
+        : 112
+      : isForecastVisible
+      ? isCompact
+        ? 44
+        : 56
+      : 14;
   const plotW = Math.max(80, width - padLeft - padRight);
   const plotH = Math.max(100, height - padTop - padBottom);
 
-  // Max day index for "Seit Launch" mode
+  const forecastFraction = useMemo(() => {
+    if (!isForecastVisible || !analytics.forecast) return 0;
+    const histDays = Math.max(7, analytics.filteredSeries.length);
+    const ratio = analytics.forecast.estimatedDaysLeft / (histDays + analytics.forecast.estimatedDaysLeft);
+    return Math.min(0.26, Math.max(0.15, ratio));
+  }, [isForecastVisible, analytics.forecast, analytics.filteredSeries.length]);
+
+  const histPlotW = plotW * (1 - forecastFraction);
+
   const maxLaunchDay = useMemo(() => {
     return launchSeries.reduce((max, s) => Math.max(max, s.points.length - 1), 1);
   }, [launchSeries]);
 
-  // Compute Y scales per mode
   const yMetrics = useMemo(() => {
     if (chartMode === 'cumulative') {
+      if (isSplitCumulative) {
+        const vals = splitSeries.flatMap((s) => s.points.map((p) => p.downloads));
+        const rawMax = vals.length ? Math.max(...vals, 10) : 10;
+        const ticks = computeNiceTicks(0, rawMax * 1.08, 4);
+        return { min: 0, max: ticks[ticks.length - 1], ticks };
+      }
+
       const values = series.map((p) => p.downloads);
+      if (isForecastVisible && analytics.forecast) {
+        values.push(analytics.forecast.targetDownloads);
+      }
       const rawMin = values.length ? Math.min(...values) : 0;
       const rawMax = values.length ? Math.max(...values) : 10;
       const padding = Math.max(2, (rawMax - rawMin) * 0.08);
@@ -119,17 +238,18 @@ export function HeroChart({
     }
 
     if (chartMode === 'daily') {
-      const values = series.map((p) => Math.max(p.dailyDelta, p.rollingAvg7d));
+      const values = deltaBuckets.map((b) =>
+        granularity === 'day' ? Math.max(b.delta, b.rollingAvg) : b.delta
+      );
       const rawMax = values.length ? Math.max(...values, 4) : 4;
-      const ticks = computeNiceTicks(0, rawMax * 1.08, 4);
+      const ticks = computeNiceTicks(0, rawMax * 1.1, 4);
       return {
-        min: 0, // Bar charts strictly start at zero
+        min: 0,
         max: ticks[ticks.length - 1],
         ticks,
       };
     }
 
-    // Launch comparison
     const allVals = launchSeries.flatMap((s) => s.points.map((p) => p.downloads));
     const rawMax = allVals.length ? Math.max(...allVals, 10) : 10;
     const ticks = computeNiceTicks(0, rawMax * 1.06, 4);
@@ -138,7 +258,18 @@ export function HeroChart({
       max: ticks[ticks.length - 1],
       ticks,
     };
-  }, [chartMode, series, launchSeries, timeframe]);
+  }, [
+    chartMode,
+    isSplitCumulative,
+    splitSeries,
+    series,
+    isForecastVisible,
+    analytics.forecast,
+    timeframe,
+    deltaBuckets,
+    granularity,
+    launchSeries,
+  ]);
 
   const toY = (val: number) => {
     const span = Math.max(1, yMetrics.max - yMetrics.min);
@@ -147,8 +278,15 @@ export function HeroChart({
   };
 
   const toSeriesX = (idx: number) => {
-    if (series.length <= 1) return padLeft + plotW / 2;
-    return padLeft + (idx / (series.length - 1)) * plotW;
+    if (series.length <= 1) return padLeft + histPlotW / 2;
+    return padLeft + (idx / (series.length - 1)) * histPlotW;
+  };
+
+  const toBucketX = (idx: number) => {
+    const count = deltaBuckets.length;
+    if (count <= 1) return padLeft + plotW / 2;
+    const inset = Math.min(28, plotW / (count * 2));
+    return padLeft + inset + (idx / (count - 1)) * (plotW - inset * 2);
   };
 
   const toLaunchX = (dayIndex: number) => {
@@ -156,9 +294,10 @@ export function HeroChart({
     return padLeft + (dayIndex / maxLaunchDay) * plotW;
   };
 
-  // Cumulative line & area paths
+  const forecastEndX = padLeft + plotW;
+
   const cumulativePaths = useMemo(() => {
-    if (chartMode !== 'cumulative' || series.length === 0) {
+    if (chartMode !== 'cumulative' || isSplitCumulative || series.length === 0) {
       return { line: '', area: '' };
     }
     const coords = series.map((pt, idx) => ({
@@ -171,21 +310,53 @@ export function HeroChart({
     const baseY = (padTop + plotH).toFixed(1);
     const area = `${line} L${coords[coords.length - 1].x.toFixed(1)},${baseY} L${coords[0].x.toFixed(1)},${baseY} Z`;
     return { line, area };
-  }, [chartMode, series, width, height, yMetrics]);
+  }, [chartMode, isSplitCumulative, series, width, height, yMetrics, histPlotW]);
 
-  // 7-day moving average line in daily mode
+  const splitEndLabels = useMemo(() => {
+    if (!isSplitCumulative) return [];
+    const items = splitSeries
+      .map((s) => {
+        const last = s.points[s.points.length - 1];
+        if (!last) return null;
+        return {
+          pluginId: s.pluginId,
+          name: s.name,
+          color: s.color,
+          x: toSeriesX(s.points.length - 1) + 8,
+          y: toY(last.downloads) + 4,
+          downloads: last.downloads,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    items.sort((a, b) => a.y - b.y);
+    const minGap = 16;
+    for (let i = 1; i < items.length; i++) {
+      if (items[i].y - items[i - 1].y < minGap) {
+        items[i].y = items[i - 1].y + minGap;
+      }
+    }
+    const maxY = padTop + plotH - 4;
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (items[i].y > maxY) items[i].y = maxY;
+      if (i > 0 && items[i].y - items[i - 1].y < minGap) {
+        items[i - 1].y = items[i].y - minGap;
+      }
+    }
+    return items;
+  }, [isSplitCumulative, splitSeries, width, height, yMetrics, histPlotW]);
+
   const dailyAvgPath = useMemo(() => {
-    if (chartMode !== 'daily' || series.length === 0) return '';
-    return series
-      .map((pt, idx) => {
-        const x = toSeriesX(idx);
-        const y = toY(pt.rollingAvg7d);
+    if (chartMode !== 'daily' || granularity !== 'day' || deltaBuckets.length === 0) return '';
+    return deltaBuckets
+      .map((b, idx) => {
+        const x = toBucketX(idx);
+        const y = toY(b.rollingAvg);
         return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-  }, [chartMode, series, width, height, yMetrics]);
+  }, [chartMode, granularity, deltaBuckets, width, height, yMetrics]);
 
-  // Direct end-labels: place shorter series cleanly ABOVE their endpoint to avoid crossing longer curves
   const launchLabels = useMemo(() => {
     if (chartMode !== 'launch') return [];
     const rightEdgeItems: Array<{
@@ -217,9 +388,11 @@ export function HeroChart({
           downloads: last.downloads,
         });
       } else {
-        // Check whether another series passes right across the area immediately to the right of this dot
         const lookaheadStart = last.dayIndex + 1;
-        const lookaheadEnd = Math.min(maxLaunchDay, last.dayIndex + Math.max(4, Math.round(maxLaunchDay * 0.14)));
+        const lookaheadEnd = Math.min(
+          maxLaunchDay,
+          last.dayIndex + Math.max(4, Math.round(maxLaunchDay * 0.14))
+        );
         const hasRightCrossing = launchSeries.some((other) => {
           if (other.pluginId === s.pluginId) return false;
           for (let d = lookaheadStart; d <= lookaheadEnd; d++) {
@@ -244,7 +417,7 @@ export function HeroChart({
     }
 
     rightEdgeItems.sort((a, b) => a.y - b.y);
-    const minGap = 17;
+    const minGap = 16;
     for (let i = 1; i < rightEdgeItems.length; i++) {
       if (rightEdgeItems[i].y - rightEdgeItems[i - 1].y < minGap) {
         rightEdgeItems[i].y = rightEdgeItems[i - 1].y + minGap;
@@ -261,7 +434,6 @@ export function HeroChart({
     return [...rightEdgeItems, ...midChartItems];
   }, [chartMode, launchSeries, width, height, yMetrics, maxLaunchDay]);
 
-  // Sparse X-axis tick indices
   const xTickIndices = useMemo(() => {
     if (chartMode === 'launch') {
       const steps = isCompact ? 3 : 5;
@@ -271,6 +443,19 @@ export function HeroChart({
       }
       return Array.from(new Set(indices));
     }
+    if (chartMode === 'daily') {
+      const count = deltaBuckets.length;
+      if (count <= 1) return [0];
+      if (granularity === 'month' || count <= 7) {
+        return deltaBuckets.map((_, i) => i);
+      }
+      const desired = isCompact ? 3 : 5;
+      const out: number[] = [];
+      for (let i = 0; i < desired; i++) {
+        out.push(Math.round((i / (desired - 1)) * (count - 1)));
+      }
+      return Array.from(new Set(out));
+    }
     if (series.length <= 1) return [0];
     const desired = isCompact ? 3 : 5;
     const count = Math.min(desired, series.length);
@@ -279,28 +464,57 @@ export function HeroChart({
       out.push(Math.round((i / (count - 1)) * (series.length - 1)));
     }
     return Array.from(new Set(out));
-  }, [chartMode, series.length, maxLaunchDay, isCompact]);
+  }, [chartMode, series.length, deltaBuckets, granularity, maxLaunchDay, isCompact]);
 
-  // Pointer scrubbing handler (mouse + touch)
   const handlePointer = (clientX: number) => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const relX = clientX - rect.left - padLeft;
-    const ratio = Math.min(1, Math.max(0, relX / plotW));
 
     if (chartMode === 'launch') {
-      const idx = Math.round(ratio * maxLaunchDay);
-      setHoverIdx(idx);
-    } else if (series.length > 0) {
-      const idx = Math.round(ratio * (series.length - 1));
-      setHoverIdx(idx);
+      const ratio = Math.min(1, Math.max(0, relX / plotW));
+      setHoverForecast(false);
+      setHoverIdx(Math.round(ratio * maxLaunchDay));
+      return;
     }
+
+    if (chartMode === 'daily') {
+      if (deltaBuckets.length === 0) return;
+      const inset = Math.min(28, plotW / (deltaBuckets.length * 2));
+      const usableW = Math.max(1, plotW - inset * 2);
+      const ratio = Math.min(1, Math.max(0, (relX - inset) / usableW));
+      setHoverForecast(false);
+      setHoverIdx(Math.round(ratio * (deltaBuckets.length - 1)));
+      return;
+    }
+
+    if (series.length === 0) return;
+
+    if (isForecastVisible && relX > histPlotW + 8) {
+      setHoverIdx(null);
+      setHoverForecast(true);
+      return;
+    }
+
+    setHoverForecast(false);
+    const ratio = Math.min(1, Math.max(0, relX / Math.max(1, histPlotW)));
+    setHoverIdx(Math.round(ratio * (series.length - 1)));
   };
 
-  // Hero numbers (dynamically driven by scrubbing — Trade Republic signature!)
   const scrubbedPoint =
-    chartMode !== 'launch' && hoverIdx !== null && series[hoverIdx] ? series[hoverIdx] : null;
+    chartMode === 'cumulative' && hoverIdx !== null && series[hoverIdx] ? series[hoverIdx] : null;
+  const scrubbedBucket =
+    chartMode === 'daily' && hoverIdx !== null && deltaBuckets[hoverIdx]
+      ? deltaBuckets[hoverIdx]
+      : null;
+
+  const scrubbedVersions =
+    chartMode === 'cumulative' && hoverIdx !== null
+      ? versionLookupBySeriesIdx.get(hoverIdx) ?? []
+      : chartMode === 'daily' && scrubbedBucket
+      ? scrubbedBucket.releases
+      : [];
 
   let heroPrimaryValue = formatNumber(analytics.currentDownloads);
   let heroDeltaValue: string | null = null;
@@ -308,7 +522,18 @@ export function HeroChart({
   let heroContextLabel = analytics.timeframeLabel;
 
   if (chartMode === 'cumulative') {
-    if (scrubbedPoint) {
+    if (hoverForecast && analytics.forecast) {
+      heroPrimaryValue = `~${formatNumber(analytics.forecast.targetDownloads)}`;
+      heroDeltaPositive = true;
+      heroDeltaValue = analytics.forecast.reachesMilestone
+        ? `Meilenstein-Prognose (in ~${formatNumber(analytics.forecast.estimatedDaysLeft)} Tagen)`
+        : `+${formatNumber(
+            analytics.forecast.targetDownloads - analytics.currentDownloads
+          )} projiziert`;
+      heroContextLabel = `ca. ${formatDateFull(analytics.forecast.estimatedDate)} · bei Ø ${formatDecimal(
+        analytics.forecast.dailyRate
+      )} / Tag`;
+    } else if (scrubbedPoint) {
       heroPrimaryValue = formatNumber(scrubbedPoint.downloads);
       if (timeframe === 'all') {
         heroDeltaPositive = scrubbedPoint.dailyDelta > 0;
@@ -329,9 +554,11 @@ export function HeroChart({
           pctFromStart !== null
             ? `${formatSignedNumber(deltaFromStart)} (${formatSignedPercent(pctFromStart)})`
             : `${formatSignedNumber(deltaFromStart)} im Zeitraum`;
-        heroContextLabel = `${formatWeekdayDate(scrubbedPoint.date)} · ${formatSignedNumber(
-          scrubbedPoint.dailyDelta
-        )} an diesem Tag`;
+        heroContextLabel = scrubbedPoint.isLive
+          ? `Heute (live) · ${formatSignedNumber(scrubbedPoint.dailyDelta)} seit 01:15 Uhr`
+          : `${formatWeekdayDate(scrubbedPoint.date)} · ${formatSignedNumber(
+              scrubbedPoint.dailyDelta
+            )} an diesem Tag`;
       }
     } else if (timeframe === 'all') {
       heroPrimaryValue = formatNumber(analytics.currentDownloads);
@@ -357,22 +584,55 @@ export function HeroChart({
       heroContextLabel = analytics.timeframeLabel;
     }
   } else if (chartMode === 'daily') {
-    if (scrubbedPoint) {
-      heroPrimaryValue = formatSignedNumber(scrubbedPoint.dailyDelta);
-      heroDeltaPositive = scrubbedPoint.dailyDelta > 0;
-      heroDeltaValue = `7-Tage-Ø ${formatDecimal(scrubbedPoint.rollingAvg7d)} / Tag`;
-      heroContextLabel = `${formatWeekdayDate(scrubbedPoint.date)} · Gesamt ${formatNumber(
-        scrubbedPoint.downloads
-      )}`;
+    if (scrubbedBucket) {
+      heroPrimaryValue = formatSignedNumber(scrubbedBucket.delta);
+      heroDeltaPositive = scrubbedBucket.delta > 0;
+      if (granularity === 'day') {
+        heroDeltaValue = `7-Tage-Ø ${formatDecimal(scrubbedBucket.rollingAvg)} / Tag`;
+        heroContextLabel = `${scrubbedBucket.fullLabel} · Gesamt ${formatNumber(
+          scrubbedBucket.cumulativeEnd
+        )}`;
+      } else {
+        const prevBucket =
+          hoverIdx !== null && hoverIdx > 0 ? deltaBuckets[hoverIdx - 1] : null;
+        const pctVsPrev =
+          prevBucket && prevBucket.delta > 0 && !scrubbedBucket.isPartial
+            ? ((scrubbedBucket.delta - prevBucket.delta) / prevBucket.delta) * 100
+            : null;
+        heroDeltaValue =
+          pctVsPrev !== null
+            ? `${formatSignedPercent(pctVsPrev)} ggü. ${
+                granularity === 'week' ? 'Vorwoche' : 'Vormonat'
+              }`
+            : `Gesamtstand ${formatNumber(scrubbedBucket.cumulativeEnd)}`;
+        heroContextLabel = scrubbedBucket.fullLabel;
+      }
     } else {
-      const totalPeriodGain = series.reduce((acc, p) => acc + p.dailyDelta, 0);
+      const totalPeriodGain = deltaBuckets.reduce((acc, b) => acc + b.delta, 0);
       heroPrimaryValue = formatSignedNumber(totalPeriodGain);
       heroDeltaPositive = totalPeriodGain > 0;
-      heroDeltaValue = `Ø ${formatDecimal(analytics.avgPerDayPeriod)} / Tag`;
+      if (granularity === 'day') {
+        heroDeltaValue = `Ø ${formatDecimal(analytics.avgPerDayPeriod)} / Tag`;
+      } else if (granularity === 'week') {
+        const completedBuckets = deltaBuckets.filter((b) => !b.isPartial);
+        const avgBase = completedBuckets.length > 0 ? completedBuckets : deltaBuckets;
+        const avgWeek =
+          avgBase.length > 0
+            ? avgBase.reduce((s, b) => s + b.delta, 0) / avgBase.length
+            : 0;
+        heroDeltaValue = `Ø ${formatDecimal(avgWeek)} / Woche`;
+      } else {
+        const completedBuckets = deltaBuckets.filter((b) => !b.isPartial);
+        const avgBase = completedBuckets.length > 0 ? completedBuckets : deltaBuckets;
+        const avgMonth =
+          avgBase.length > 0
+            ? avgBase.reduce((s, b) => s + b.delta, 0) / avgBase.length
+            : 0;
+        heroDeltaValue = `Ø ${formatDecimal(avgMonth)} / Monat`;
+      }
       heroContextLabel = `Neue Downloads · ${analytics.timeframeLabel}`;
     }
   } else {
-    // Seit Launch mode
     if (hoverIdx !== null) {
       heroPrimaryValue = `Tag ${hoverIdx}`;
       heroDeltaValue = null;
@@ -385,26 +645,60 @@ export function HeroChart({
     }
   }
 
-  // Launch hover values at Day hoverIdx
-  const launchHoverBreakdown = useMemo(() => {
-    if (chartMode !== 'launch' || hoverIdx === null) return [];
-    return launchSeries
-      .map((s) => {
-        const pt = s.points[hoverIdx];
-        return {
-          pluginId: s.pluginId,
-          name: s.name,
-          color: s.color,
-          downloads: pt ? pt.downloads : null,
-          date: pt ? pt.date : null,
-        };
-      })
-      .sort((a, b) => (b.downloads ?? -1) - (a.downloads ?? -1));
-  }, [chartMode, hoverIdx, launchSeries]);
+  const multiPluginHoverBreakdown = useMemo(() => {
+    if (chartMode === 'launch' && hoverIdx !== null) {
+      return launchSeries
+        .map((s) => {
+          const pt = s.points[hoverIdx];
+          return {
+            pluginId: s.pluginId,
+            name: s.name,
+            color: s.color,
+            value: pt ? pt.downloads : null,
+            signed: false,
+          };
+        })
+        .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+    }
+
+    if (isSplitCumulative && hoverIdx !== null) {
+      return splitSeries
+        .map((s) => {
+          const pt = s.points[hoverIdx];
+          return {
+            pluginId: s.pluginId,
+            name: s.name,
+            color: s.color,
+            value: pt ? pt.downloads : null,
+            signed: false,
+          };
+        })
+        .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+    }
+
+    if (isStackedDaily && scrubbedBucket) {
+      return scrubbedBucket.byPlugin
+        .filter((p) => p.delta > 0)
+        .map((p) => ({
+          pluginId: p.pluginId,
+          name: p.name,
+          color: p.color,
+          value: p.delta,
+          signed: true,
+        }))
+        .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+    }
+
+    return [];
+  }, [chartMode, hoverIdx, launchSeries, isSplitCumulative, splitSeries, isStackedDaily, scrubbedBucket]);
 
   const activeBarWidth =
-    series.length > 0
-      ? Math.max(2, Math.min(18, (plotW / Math.max(1, series.length)) * 0.62))
+    deltaBuckets.length > 0
+      ? granularity === 'month'
+        ? Math.max(18, Math.min(54, (plotW / Math.max(1, deltaBuckets.length)) * 0.48))
+        : granularity === 'week'
+        ? Math.max(8, Math.min(34, (plotW / Math.max(1, deltaBuckets.length)) * 0.56))
+        : Math.max(2, Math.min(18, (plotW / Math.max(1, deltaBuckets.length)) * 0.62))
       : 8;
 
   const spanText =
@@ -414,12 +708,25 @@ export function HeroChart({
       ? formatDateFull(series[0].date)
       : '';
 
+  const labeledVersionIndices = useMemo(() => {
+    const allowed = new Set<number>();
+    let lastLabelX = -Infinity;
+    for (const marker of cumulativeVersionMarkers) {
+      const x = toSeriesX(marker.seriesIdx);
+      if (x - lastLabelX >= 46) {
+        allowed.add(marker.seriesIdx);
+        lastLabelX = x;
+      }
+    }
+    return allowed;
+  }, [cumulativeVersionMarkers, width, histPlotW]);
+
   return (
     <section aria-label="Download-Verlauf" className="pt-6 pb-2 sm:pt-8">
       {/* Top scope header + mode selector */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-sm font-medium text-[var(--text-secondary)]">
               {analytics.activePlugin
                 ? `${analytics.activePlugin.name} · Downloads`
@@ -432,18 +739,29 @@ export function HeroChart({
             <span className="tabular-nums text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
               {heroPrimaryValue}
             </span>
-            {chartMode === 'daily' && !scrubbedPoint && (
+            {chartMode === 'daily' && !scrubbedBucket && (
               <span className="text-sm font-medium text-[var(--text-tertiary)]">
                 Downloads
               </span>
             )}
           </div>
 
-          {/* Live delta & context line */}
+          {/* Live delta, scrubbing breakdown & context line */}
           <div className="mt-1.5 flex min-h-[22px] flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
-            {chartMode === 'launch' && hoverIdx !== null ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                {launchHoverBreakdown.map((item) => (
+            {multiPluginHoverBreakdown.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                {chartMode !== 'launch' && (
+                  <span className="text-[var(--text-tertiary)]">
+                    {scrubbedPoint
+                      ? scrubbedPoint.isLive
+                        ? 'Heute (live):'
+                        : `${formatDateShort(scrubbedPoint.date)}:`
+                      : scrubbedBucket
+                      ? `${scrubbedBucket.label}:`
+                      : ''}
+                  </span>
+                )}
+                {multiPluginHoverBreakdown.map((item) => (
                   <span key={item.pluginId} className="inline-flex items-center gap-1.5">
                     <span
                       className="h-2 w-2 rounded-full"
@@ -451,7 +769,11 @@ export function HeroChart({
                     />
                     <span className="font-medium text-[var(--text-primary)]">{item.name}</span>
                     <span className="tabular-nums text-[var(--text-secondary)]">
-                      {item.downloads !== null ? formatNumber(item.downloads) : '–'}
+                      {item.value !== null
+                        ? item.signed
+                          ? formatSignedNumber(item.value)
+                          : formatNumber(item.value)
+                        : '–'}
                     </span>
                   </span>
                 ))}
@@ -472,6 +794,37 @@ export function HeroChart({
                   </span>
                 )}
                 <span className="text-[var(--text-secondary)]">{heroContextLabel}</span>
+
+                {scrubbedVersions.length > 0 && showVersions && (
+                  <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-version)]">
+                    <span>·</span>
+                    <span>
+                      {scrubbedVersions.length === 1 ? 'Neue Version' : 'Neue Versionen'}:{' '}
+                      {scrubbedVersions
+                        .map((r) => (isPortfolio ? `${r.pluginName} ${r.tag}` : r.tag))
+                        .join(', ')}
+                    </span>
+                  </span>
+                )}
+
+                {visitDelta && isPortfolio && hoverIdx === null && !hoverForecast && chartMode === 'cumulative' && (
+                  <span className="inline-flex items-center gap-1 text-[12px] text-[var(--text-tertiary)]">
+                    <span>·</span>
+                    <span className="tabular-nums font-medium text-[var(--accent-gain)]">
+                      +{formatNumber(visitDelta.deltaDownloads)}
+                    </span>
+                    <span>seit {formatVisitTimestamp(visitDelta.previousVisitedAt)}</span>
+                    <button
+                      type="button"
+                      onClick={onDismissVisitDelta}
+                      aria-label="Hinweis seit letztem Besuch ausblenden"
+                      title="Ausblenden"
+                      className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -483,31 +836,114 @@ export function HeroChart({
           )}
         </div>
 
-        {/* Chart mode segmented control */}
-        <div
-          role="tablist"
-          aria-label="Diagramm-Ansicht"
-          className="inline-flex self-start rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
-        >
-          {CHART_MODES.map((m) => {
-            const active = chartMode === m.key;
-            return (
-              <button
-                key={m.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onChangeChartMode(m.key)}
-                className={`rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
-                  active
-                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {m.label}
-              </button>
-            );
-          })}
+        {/* Right controls: primary mode tabs + contextual sub-options */}
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div
+            role="tablist"
+            aria-label="Diagramm-Ansicht"
+            className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
+          >
+            {CHART_MODES.map((m) => {
+              const active = chartMode === m.key;
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onChangeChartMode(m.key)}
+                  className={`rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                    active
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {chartMode !== 'launch' && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {chartMode === 'daily' && (
+                <div
+                  role="group"
+                  aria-label="Zeitintervall für Zuwachs"
+                  className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5"
+                >
+                  {GRANULARITY_OPTIONS.map((g) => {
+                    const active = granularity === g.key;
+                    return (
+                      <button
+                        key={g.key}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onChangeGranularity(g.key)}
+                        className={`rounded-[4px] px-2 py-0.5 text-[11.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                          active
+                            ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                            : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {g.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {isPortfolio && (
+                <button
+                  type="button"
+                  aria-pressed={splitByPlugin}
+                  onClick={onToggleSplitByPlugin}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                    splitByPlugin
+                      ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span>Nach Plugin</span>
+                </button>
+              )}
+
+              {chartMode === 'cumulative' && !isSplitCumulative && analytics.forecast && (
+                <button
+                  type="button"
+                  aria-pressed={showForecast}
+                  onClick={onToggleForecast}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                    showForecast
+                      ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span>Prognose</span>
+                </button>
+              )}
+
+              {hasVisibleVersions && (
+                <button
+                  type="button"
+                  aria-pressed={showVersions}
+                  onClick={onToggleVersions}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                    showVersions
+                      ? 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-tertiary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      showVersions ? 'bg-[var(--accent-version)]' : 'bg-[var(--text-tertiary)]'
+                    }`}
+                  />
+                  <span>Neue Versionen</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -518,8 +954,14 @@ export function HeroChart({
         style={{ touchAction: 'pan-y' }}
         onPointerMove={(e) => handlePointer(e.clientX)}
         onPointerDown={(e) => handlePointer(e.clientX)}
-        onPointerLeave={() => setHoverIdx(null)}
-        onPointerCancel={() => setHoverIdx(null)}
+        onPointerLeave={() => {
+          setHoverIdx(null);
+          setHoverForecast(false);
+        }}
+        onPointerCancel={() => {
+          setHoverIdx(null);
+          setHoverForecast(false);
+        }}
       >
         {series.length === 0 ? (
           <div className="flex h-[240px] items-center justify-center rounded-xl border border-dashed border-[var(--border-default)] text-sm text-[var(--text-secondary)]">
@@ -535,7 +977,7 @@ export function HeroChart({
               chartMode === 'cumulative'
                 ? 'Kumulierter Download-Verlauf über Zeit'
                 : chartMode === 'daily'
-                ? 'Tägliche Downloads mit 7-Tage-Durchschnitt'
+                ? 'Download-Zuwachs nach Zeitraum'
                 : 'Download-Vergleich aller Plugins ab Veröffentlichungsdatum'
             }
             className="block w-full overflow-visible"
@@ -574,8 +1016,8 @@ export function HeroChart({
               );
             })}
 
-            {/* MODE 1: CUMULATIVE LINE + AREA */}
-            {chartMode === 'cumulative' && (
+            {/* MODE 1A: CUMULATIVE SINGLE LINE + OPTIONAL FORECAST + VERSION MARKERS */}
+            {chartMode === 'cumulative' && !isSplitCumulative && (
               <g>
                 <path d={cumulativePaths.area} fill={`url(#area-${gradientId})`} />
                 <path
@@ -587,8 +1029,101 @@ export function HeroChart({
                   strokeLinejoin="round"
                 />
 
-                {/* Subtle end dot when not scrubbing */}
-                {hoverIdx === null && series.length > 0 && (
+                {/* New version markers along curve in complementary coral-terracotta */}
+                {showVersions &&
+                  cumulativeVersionMarkers.map((marker) => {
+                    const x = toSeriesX(marker.seriesIdx);
+                    const y = toY(marker.downloads);
+                    const isFocused = hoverIdx === marker.seriesIdx;
+                    const primaryRel = marker.releases[0];
+                    const showText =
+                      !isPortfolio &&
+                      labeledVersionIndices.has(marker.seriesIdx) &&
+                      !isFocused &&
+                      marker.seriesIdx > 0;
+                    const shortTag = primaryRel.tag.startsWith('v')
+                      ? primaryRel.tag
+                      : `v${primaryRel.tag}`;
+
+                    return (
+                      <g key={`ver-${marker.seriesIdx}`}>
+                        <line
+                          x1={x}
+                          x2={x}
+                          y1={y + 4}
+                          y2={padTop + plotH}
+                          stroke="var(--accent-version)"
+                          strokeWidth="1"
+                          strokeDasharray="2 3"
+                          strokeOpacity={isFocused ? 0.7 : isPortfolio ? 0.22 : 0.34}
+                        />
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={isFocused ? 4.5 : isPortfolio ? 2.75 : 3.25}
+                          fill="var(--accent-version)"
+                          stroke="var(--bg-canvas)"
+                          strokeWidth="1.5"
+                        />
+                        {showText && (
+                          <text
+                            x={x}
+                            y={Math.max(padTop + 10, y - 9)}
+                            textAnchor="middle"
+                            fill="var(--accent-version)"
+                            stroke="var(--bg-canvas)"
+                            strokeWidth="3.5"
+                            strokeLinejoin="round"
+                            paintOrder="stroke"
+                            fontSize="10"
+                            fontWeight="500"
+                            className="tabular-nums"
+                          >
+                            {marker.releases.length > 1
+                              ? `${shortTag} +${marker.releases.length - 1}`
+                              : shortTag}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                {/* Dashed Forecast Continuation */}
+                {isForecastVisible && analytics.forecast && series.length > 0 && (
+                  <g>
+                    <line
+                      x1={toSeriesX(series.length - 1)}
+                      y1={toY(series[series.length - 1].downloads)}
+                      x2={forecastEndX}
+                      y2={toY(analytics.forecast.targetDownloads)}
+                      stroke="var(--accent-gain)"
+                      strokeWidth="1.75"
+                      strokeDasharray="5 4"
+                      strokeOpacity={hoverForecast ? 0.95 : 0.65}
+                    />
+                    <circle
+                      cx={forecastEndX}
+                      cy={toY(analytics.forecast.targetDownloads)}
+                      r={hoverForecast ? 5 : 4}
+                      fill="var(--bg-canvas)"
+                      stroke="var(--accent-gain)"
+                      strokeWidth="2"
+                    />
+                    <text
+                      x={forecastEndX + 8}
+                      y={toY(analytics.forecast.targetDownloads) + 4}
+                      textAnchor="start"
+                      fill="var(--accent-gain)"
+                      fontSize="11"
+                      fontWeight="600"
+                      className="tabular-nums"
+                    >
+                      {formatNumber(analytics.forecast.targetDownloads)}
+                    </text>
+                  </g>
+                )}
+
+                {hoverIdx === null && !hoverForecast && series.length > 0 && (
                   <circle
                     cx={toSeriesX(series.length - 1)}
                     cy={toY(series[series.length - 1].downloads)}
@@ -599,7 +1134,6 @@ export function HeroChart({
                   />
                 )}
 
-                {/* Scrubbing crosshair + glowing active dot */}
                 {hoverIdx !== null && series[hoverIdx] && (
                   <g>
                     <line
@@ -624,39 +1158,52 @@ export function HeroChart({
               </g>
             )}
 
-            {/* MODE 2: DAILY BARS (0-baseline) + 7D ROLLING AVERAGE */}
-            {chartMode === 'daily' && (
+            {/* MODE 1B: CUMULATIVE SPLIT BY PLUGIN */}
+            {isSplitCumulative && (
               <g>
-                {series.map((pt, idx) => {
-                  const x = toSeriesX(idx);
-                  const yZero = toY(0);
-                  const yVal = toY(pt.dailyDelta);
-                  const barH = Math.max(0, yZero - yVal);
-                  const isHovered = hoverIdx === idx;
-
+                {splitSeries.map((s) => {
+                  if (s.points.length === 0) return null;
+                  const d = s.points
+                    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${toSeriesX(idx).toFixed(1)},${toY(pt.downloads).toFixed(1)}`)
+                    .join(' ');
+                  const last = s.points[s.points.length - 1];
                   return (
-                    <rect
-                      key={`${pt.date}-${idx}`}
-                      x={x - activeBarWidth / 2}
-                      y={yVal}
-                      width={activeBarWidth}
-                      height={barH}
-                      rx={Math.min(3, activeBarWidth / 2)}
-                      fill="var(--accent-gain)"
-                      fillOpacity={isHovered ? 0.92 : hoverIdx !== null ? 0.22 : 0.36}
-                    />
+                    <g key={s.pluginId}>
+                      <path
+                        d={d}
+                        fill="none"
+                        stroke={s.color}
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle
+                        cx={toSeriesX(s.points.length - 1)}
+                        cy={toY(last.downloads)}
+                        r="3"
+                        fill={s.color}
+                      />
+                    </g>
                   );
                 })}
 
-                <path
-                  d={dailyAvgPath}
-                  fill="none"
-                  stroke="var(--text-primary)"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeOpacity="0.85"
-                />
+                {splitEndLabels.map((lbl) => (
+                  <text
+                    key={lbl.pluginId}
+                    x={lbl.x}
+                    y={lbl.y}
+                    textAnchor="start"
+                    fill={lbl.color}
+                    stroke="var(--bg-canvas)"
+                    strokeWidth="4"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                    fontSize="11.5"
+                    fontWeight="600"
+                  >
+                    {lbl.name}
+                  </text>
+                ))}
 
                 {hoverIdx !== null && series[hoverIdx] && (
                   <g>
@@ -669,14 +1216,142 @@ export function HeroChart({
                       strokeWidth="1"
                       strokeDasharray="3 3"
                     />
-                    <circle
-                      cx={toSeriesX(hoverIdx)}
-                      cy={toY(series[hoverIdx].rollingAvg7d)}
-                      r="4"
-                      fill="var(--text-primary)"
-                      stroke="var(--bg-canvas)"
-                      strokeWidth="2"
+                    {splitSeries.map((s) => {
+                      const pt = s.points[hoverIdx];
+                      if (!pt) return null;
+                      return (
+                        <circle
+                          key={s.pluginId}
+                          cx={toSeriesX(hoverIdx)}
+                          cy={toY(pt.downloads)}
+                          r="4"
+                          fill={s.color}
+                          stroke="var(--bg-canvas)"
+                          strokeWidth="2"
+                        />
+                      );
+                    })}
+                  </g>
+                )}
+              </g>
+            )}
+
+            {/* MODE 2: DAILY / WEEKLY / MONTHLY BARS */}
+            {chartMode === 'daily' && (
+              <g>
+                {deltaBuckets.map((bucket, idx) => {
+                  const x = toBucketX(idx);
+                  const yZero = toY(0);
+                  const isHovered = hoverIdx === idx;
+
+                  if (isStackedDaily && bucket.byPlugin.length > 0) {
+                    let runningBottom = 0;
+                    return (
+                      <g key={bucket.key}>
+                        {bucket.byPlugin.map((seg) => {
+                          if (seg.delta <= 0) return null;
+                          const yBottom = toY(runningBottom);
+                          const yTop = toY(runningBottom + seg.delta);
+                          const segH = Math.max(1, yBottom - yTop);
+                          runningBottom += seg.delta;
+                          return (
+                            <rect
+                              key={`${bucket.key}-${seg.pluginId}`}
+                              x={x - activeBarWidth / 2}
+                              y={yTop}
+                              width={activeBarWidth}
+                              height={segH}
+                              rx={1.5}
+                              fill={seg.color}
+                              fillOpacity={isHovered ? 0.98 : hoverIdx !== null ? 0.34 : 0.88}
+                            />
+                          );
+                        })}
+                        {showVersions && bucket.releases.length > 0 && (
+                          <circle
+                            cx={x}
+                            cy={Math.max(padTop + 4, toY(bucket.delta) - 7)}
+                            r="3"
+                            fill="var(--accent-version)"
+                            stroke="var(--bg-canvas)"
+                            strokeWidth="1.5"
+                          />
+                        )}
+                      </g>
+                    );
+                  }
+
+                  const yVal = toY(bucket.delta);
+                  const barH = Math.max(0, yZero - yVal);
+                  return (
+                    <g key={bucket.key}>
+                      <rect
+                        x={x - activeBarWidth / 2}
+                        y={yVal}
+                        width={activeBarWidth}
+                        height={barH}
+                        rx={Math.min(3.5, activeBarWidth / 2)}
+                        fill="var(--accent-gain)"
+                        fillOpacity={
+                          isHovered
+                            ? 0.94
+                            : bucket.isPartial
+                            ? 0.24
+                            : hoverIdx !== null
+                            ? 0.22
+                            : 0.42
+                        }
+                        stroke={bucket.isPartial ? 'var(--accent-gain)' : 'none'}
+                        strokeDasharray={bucket.isPartial ? '3 2' : undefined}
+                        strokeWidth={bucket.isPartial ? 1 : 0}
+                      />
+                      {showVersions && bucket.releases.length > 0 && (
+                        <circle
+                          cx={x}
+                          cy={Math.max(padTop + 4, yVal - 7)}
+                          r="3"
+                          fill="var(--accent-version)"
+                          stroke="var(--bg-canvas)"
+                          strokeWidth="1.5"
+                        />
+                      )}
+                    </g>
+                  );
+                })}
+
+                {granularity === 'day' && !isStackedDaily && dailyAvgPath && (
+                  <path
+                    d={dailyAvgPath}
+                    fill="none"
+                    stroke="var(--text-primary)"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeOpacity="0.85"
+                  />
+                )}
+
+                {hoverIdx !== null && deltaBuckets[hoverIdx] && (
+                  <g>
+                    <line
+                      x1={toBucketX(hoverIdx)}
+                      x2={toBucketX(hoverIdx)}
+                      y1={padTop}
+                      y2={padTop + plotH}
+                      stroke="var(--chart-crosshair)"
+                      strokeWidth="1"
+                      strokeDasharray="3 3"
                     />
+                    {granularity === 'day' && !isStackedDaily && (
+                      <circle
+                        cx={toBucketX(hoverIdx)}
+                        cy={toY(deltaBuckets[hoverIdx].rollingAvg)}
+                        r="4"
+                        fill="var(--text-primary)"
+                        stroke="var(--bg-canvas)"
+                        strokeWidth="2"
+                      />
+                    )}
                   </g>
                 )}
               </g>
@@ -718,7 +1393,6 @@ export function HeroChart({
                   );
                 })}
 
-                {/* Direct end-of-line labels with subtle canvas halo so curves never obscure text */}
                 {launchLabels.map((lbl) => {
                   const isHighlighted =
                     analytics.scope === 'all' || analytics.scope === lbl.pluginId;
@@ -742,7 +1416,6 @@ export function HeroChart({
                   );
                 })}
 
-                {/* Scrubbing crosshair across Day X */}
                 {hoverIdx !== null && (
                   <g>
                     <line
@@ -779,17 +1452,24 @@ export function HeroChart({
 
             {/* X-axis labels */}
             {xTickIndices.map((idx) => {
-              const x = chartMode === 'launch' ? toLaunchX(idx) : toSeriesX(idx);
+              const x =
+                chartMode === 'launch'
+                  ? toLaunchX(idx)
+                  : chartMode === 'daily'
+                  ? toBucketX(idx)
+                  : toSeriesX(idx);
               const label =
                 chartMode === 'launch'
                   ? `Tag ${idx}`
+                  : chartMode === 'daily'
+                  ? deltaBuckets[idx]?.label ?? ''
                   : series[idx]
                   ? formatDateShort(series[idx].date)
                   : '';
               const anchor =
                 idx === xTickIndices[0]
                   ? 'start'
-                  : idx === xTickIndices[xTickIndices.length - 1]
+                  : idx === xTickIndices[xTickIndices.length - 1] && !isForecastVisible
                   ? 'end'
                   : 'middle';
               return (
@@ -806,53 +1486,74 @@ export function HeroChart({
                 </text>
               );
             })}
+
+            {isForecastVisible && analytics.forecast && (
+              <text
+                x={forecastEndX}
+                y={height - 6}
+                textAnchor="end"
+                fill="var(--accent-gain)"
+                fontSize="11"
+                fontWeight="500"
+                className="tabular-nums"
+              >
+                {formatDateShort(analytics.forecast.estimatedDate)}
+              </text>
+            )}
           </svg>
         )}
       </div>
 
-      {/* Bottom Trade Republic timeframe bar */}
+      {/* Bottom control strip */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-5">
-        {chartMode !== 'launch' ? (
-          <div className="flex items-center gap-1" role="group" aria-label="Zeitraum">
-            {TIMEFRAME_OPTIONS.map((option) => {
-              const isActive = timeframe === option.key;
+        {chartMode === 'launch' ? (
+          <div className="text-xs text-[var(--text-tertiary)]">
+            Alle Plugins starten gemeinsam bei Tag 0 ihrer ersten Statistik
+          </div>
+        ) : (
+          <div role="group" aria-label="Zeitraum auswählen" className="flex items-center gap-1">
+            {TIMEFRAME_OPTIONS.map((opt) => {
+              const active = timeframe === opt.key;
               return (
                 <button
-                  key={option.key}
+                  key={opt.key}
                   type="button"
-                  onClick={() => onChangeTimeframe(option.key)}
-                  aria-pressed={isActive}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
-                    isActive
+                  onClick={() => onChangeTimeframe(opt.key)}
+                  aria-pressed={active}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                    active
                       ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
                       : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {option.label}
+                  {opt.label}
                 </button>
               );
             })}
           </div>
-        ) : (
-          <div className="text-xs text-[var(--text-secondary)]">
-            Alle Plugins starten am jeweiligen Tag ihrer ersten Statistik (Tag&nbsp;0).
-          </div>
         )}
 
-        <div className="flex items-center gap-4 text-xs text-[var(--text-tertiary)]">
-          {chartMode === 'daily' && (
-            <span className="inline-flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--accent-gain)]/45" />
-                Täglich
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-[2px] w-3 rounded-full bg-[var(--text-primary)]" />
-                7-Tage-Ø
-              </span>
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-tertiary)]">
+          {chartMode === 'daily' && granularity === 'day' && !isStackedDaily && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-[2px] w-3.5 rounded-full bg-[var(--text-primary)] opacity-85" />
+              <span>7-Tage-Ø</span>
             </span>
           )}
-          {chartMode !== 'launch' && spanText && (
+          {isStackedDaily && (
+            <div className="flex flex-wrap items-center gap-3">
+              {splitSeries.map((s) => (
+                <span key={s.pluginId} className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: s.color }}
+                  />
+                  <span>{s.name}</span>
+                </span>
+              ))}
+            </div>
+          )}
+          {spanText && chartMode !== 'launch' && (
             <span className="tabular-nums">{spanText}</span>
           )}
         </div>

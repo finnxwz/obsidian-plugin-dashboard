@@ -1,15 +1,33 @@
-import type { EcosystemGap, HistoryDataset, LiveSource } from '../types/stats';
+import type {
+  EcosystemGap,
+  EcosystemTierTarget,
+  HistoryDataset,
+  LiveSource,
+  PluginMeta,
+  PluginRelease,
+} from '../types/stats';
 
 const OBSIDIAN_STATS_URL =
   'https://raw.githubusercontent.com/obsidianmd/obsidian-releases/HEAD/community-plugin-stats.json';
+const OBSIDIAN_PLUGINS_URL =
+  'https://raw.githubusercontent.com/obsidianmd/obsidian-releases/HEAD/community-plugins.json';
 
-const OBSIDIAN_CACHE_TTL_MS = 15 * 60 * 1000; // 15 min (Obsidian commits ~1x/day)
-const GITHUB_AUTO_CACHE_TTL_MS = 60 * 1000; // 60 s for automatic page-load deduplication
-const GITHUB_CACHE_PREFIX = 'obsidian-dashboard-gh-live:';
+const OBSIDIAN_CACHE_TTL_MS = 15 * 60 * 1000; // 15 min
+const PLUGINS_META_CACHE_TTL_MS = 30 * 60 * 1000; // 30 min
+const GITHUB_AUTO_CACHE_TTL_MS = 60 * 1000; // 60 s for auto-load deduplication
+const GITHUB_CACHE_PREFIX = 'obsidian-dashboard-gh-live-v2:';
+
+const PERCENTILE_TIERS = [75, 50, 25, 10, 5, 1];
 
 interface RawStatsEntry {
   downloads?: number;
   updated?: number;
+  [version: string]: number | undefined;
+}
+
+interface RawCommunityPlugin {
+  id: string;
+  name: string;
 }
 
 interface GitHubReleaseAsset {
@@ -18,18 +36,25 @@ interface GitHubReleaseAsset {
 }
 
 interface GitHubRelease {
+  tag_name?: string;
+  name?: string;
   draft?: boolean;
   prerelease?: boolean;
+  published_at?: string;
+  created_at?: string;
+  html_url?: string;
   assets?: GitHubReleaseAsset[];
 }
 
-interface CachedGitHubCount {
+interface CachedGitHubRepoData {
   downloads: number;
+  releases: PluginRelease[];
   fetchedAt: number;
 }
 
 interface RepoLiveResult {
   downloads: number | null;
+  releases: PluginRelease[] | null;
   rateLimited: boolean;
 }
 
@@ -45,27 +70,37 @@ let cachedObsidianStats: {
   fetchedAt: number;
 } | null = null;
 
-function readSessionCache(repo: string): CachedGitHubCount | null {
+let cachedPluginNames: {
+  namesById: Map<string, string>;
+  fetchedAt: number;
+} | null = null;
+
+function readSessionCache(repo: string): CachedGitHubRepoData | null {
   try {
     const raw = sessionStorage.getItem(`${GITHUB_CACHE_PREFIX}${repo.toLowerCase()}`);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as CachedGitHubCount;
+    const parsed = JSON.parse(raw) as CachedGitHubRepoData;
     if (
       typeof parsed?.downloads === 'number' &&
+      Array.isArray(parsed?.releases) &&
       typeof parsed?.fetchedAt === 'number' &&
       Date.now() - parsed.fetchedAt < GITHUB_AUTO_CACHE_TTL_MS
     ) {
       return parsed;
     }
   } catch {
-    // Ignore storage access errors
+    // Ignore storage errors
   }
   return null;
 }
 
-function writeSessionCache(repo: string, downloads: number): void {
+function writeSessionCache(repo: string, downloads: number, releases: PluginRelease[]): void {
   try {
-    const payload: CachedGitHubCount = { downloads, fetchedAt: Date.now() };
+    const payload: CachedGitHubRepoData = {
+      downloads,
+      releases,
+      fetchedAt: Date.now(),
+    };
     sessionStorage.setItem(`${GITHUB_CACHE_PREFIX}${repo.toLowerCase()}`, JSON.stringify(payload));
   } catch {
     // Ignore storage quota/access errors
@@ -94,33 +129,65 @@ async function fetchObsidianStats(
   }
 }
 
+async function fetchCommunityPluginNames(signal?: AbortSignal): Promise<Map<string, string> | null> {
+  if (cachedPluginNames && Date.now() - cachedPluginNames.fetchedAt < PLUGINS_META_CACHE_TTL_MS) {
+    return cachedPluginNames.namesById;
+  }
+
+  try {
+    const res = await fetch(OBSIDIAN_PLUGINS_URL, {
+      signal,
+      cache: 'default',
+    });
+    if (!res.ok) return cachedPluginNames?.namesById ?? null;
+    const list = (await res.json()) as RawCommunityPlugin[];
+    if (!Array.isArray(list)) return cachedPluginNames?.namesById ?? null;
+    const namesById = new Map<string, string>();
+    for (const item of list) {
+      if (item?.id && item?.name) {
+        namesById.set(item.id, item.name);
+      }
+    }
+    cachedPluginNames = { namesById, fetchedAt: Date.now() };
+    return namesById;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return cachedPluginNames?.namesById ?? null;
+  }
+}
+
 /**
- * Mirrors Obsidian's official stats aggregation:
- * sums `download_count` of the `manifest.json` asset across all published
- * (non-draft, non-prerelease) GitHub releases of the plugin repository.
+ * Fetches live version download metrics from GitHub:
+ * - sums `manifest.json` downloads (mirrors Obsidian's official stats)
+ * - extracts per-version breakdown including `main.js` and publish dates (0 extra calls)
  */
-async function fetchRepoManifestDownloads(
-  repo: string,
+async function fetchRepoVersionsLive(
+  plugin: PluginMeta,
   forceRefresh: boolean,
   signal?: AbortSignal
 ): Promise<RepoLiveResult> {
-  if (!repo || !repo.includes('/')) {
-    return { downloads: null, rateLimited: false };
+  if (!plugin.repo || !plugin.repo.includes('/')) {
+    return { downloads: null, releases: null, rateLimited: false };
   }
 
   if (!forceRefresh) {
-    const cached = readSessionCache(repo);
+    const cached = readSessionCache(plugin.repo);
     if (cached) {
-      return { downloads: cached.downloads, rateLimited: false };
+      return {
+        downloads: cached.downloads,
+        releases: cached.releases,
+        rateLimited: false,
+      };
     }
   }
 
   let total = 0;
+  const parsedReleases: PluginRelease[] = [];
   const maxPages = 20;
 
   try {
     for (let page = 1; page <= maxPages; page++) {
-      const url = `https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`;
+      const url = `https://api.github.com/repos/${plugin.repo}/releases?per_page=100&page=${page}`;
       const res = await fetch(url, {
         signal,
         cache: forceRefresh ? 'no-store' : 'default',
@@ -130,24 +197,50 @@ async function fetchRepoManifestDownloads(
       });
 
       if (res.status === 403 || res.status === 429) {
-        return { downloads: null, rateLimited: true };
+        return { downloads: null, releases: null, rateLimited: true };
       }
       if (!res.ok) {
-        return { downloads: null, rateLimited: false };
+        return { downloads: null, releases: null, rateLimited: false };
       }
 
       const releases = (await res.json()) as GitHubRelease[];
       if (!Array.isArray(releases)) {
-        return { downloads: null, rateLimited: false };
+        return { downloads: null, releases: null, rateLimited: false };
       }
 
       for (const release of releases) {
         if (release.draft || release.prerelease) continue;
         const assets = Array.isArray(release.assets) ? release.assets : [];
         const manifest = assets.find((asset) => asset.name === 'manifest.json');
-        if (typeof manifest?.download_count === 'number') {
-          total += manifest.download_count;
-        }
+        const mainJs = assets.find((asset) => asset.name === 'main.js');
+        const stylesCss = assets.find((asset) => asset.name === 'styles.css');
+
+        const manifestDownloads =
+          typeof manifest?.download_count === 'number' ? manifest.download_count : 0;
+        const mainJsDownloads =
+          typeof mainJs?.download_count === 'number' ? mainJs.download_count : null;
+        const stylesCssDownloads =
+          typeof stylesCss?.download_count === 'number' ? stylesCss.download_count : null;
+
+        total += manifestDownloads;
+
+        const iso = release.published_at || release.created_at || null;
+        const tag = release.tag_name || release.name || 'unbenannt';
+
+        parsedReleases.push({
+          pluginId: plugin.id,
+          pluginName: plugin.name,
+          tag,
+          name: release.name || tag,
+          publishedDate: iso ? iso.slice(0, 10) : null,
+          publishedAt: iso,
+          manifestDownloads,
+          mainJsDownloads,
+          stylesCssDownloads,
+          isLatest: false,
+          url: release.html_url || null,
+          source: 'github',
+        });
       }
 
       if (releases.length < 100) {
@@ -155,17 +248,91 @@ async function fetchRepoManifestDownloads(
       }
     }
 
-    writeSessionCache(repo, total);
-    return { downloads: total, rateLimited: false };
+    parsedReleases.sort((a, b) => {
+      const timeA = a.publishedAt ? Date.parse(a.publishedAt) : 0;
+      const timeB = b.publishedAt ? Date.parse(b.publishedAt) : 0;
+      return timeB - timeA;
+    });
+    if (parsedReleases.length > 0) {
+      parsedReleases[0].isLatest = true;
+    }
+
+    writeSessionCache(plugin.repo, total, parsedReleases);
+    return { downloads: total, releases: parsedReleases, rateLimited: false };
   } catch (err) {
     if (signal?.aborted) throw err;
-    return { downloads: null, rateLimited: false };
+    return { downloads: null, releases: null, rateLimited: false };
   }
+}
+
+function compareSemverDesc(a: string, b: string): number {
+  const cleanA = a.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const cleanB = b.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const len = Math.max(cleanA.length, cleanB.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (cleanB[i] ?? 0) - (cleanA[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return b.localeCompare(a);
+}
+
+function buildFallbackReleasesFromObsidian(
+  plugin: PluginMeta,
+  entry: RawStatsEntry | undefined
+): PluginRelease[] {
+  if (!entry) return [];
+  const versions = Object.entries(entry)
+    .filter(([key, val]) => key !== 'downloads' && key !== 'updated' && typeof val === 'number')
+    .map(([tag, count]) => ({ tag, count: count as number }))
+    .sort((a, b) => compareSemverDesc(a.tag, b.tag));
+
+  return versions.map((v, idx) => ({
+    pluginId: plugin.id,
+    pluginName: plugin.name,
+    tag: v.tag,
+    name: v.tag,
+    publishedDate: null,
+    publishedAt: null,
+    manifestDownloads: v.count,
+    mainJsDownloads: null,
+    stylesCssDownloads: null,
+    isLatest: idx === 0,
+    url: `https://github.com/${plugin.repo}/releases/tag/${encodeURIComponent(v.tag)}`,
+    source: 'obsidian',
+  }));
+}
+
+function computeNextTierTarget(
+  downloads: number,
+  currentPercentile: number,
+  sortedDownloads: Array<{ id: string; downloads: number }>
+): EcosystemTierTarget | null {
+  const totalPlugins = sortedDownloads.length;
+  if (totalPlugins === 0) return null;
+
+  const targetTier = PERCENTILE_TIERS.find((tier) => tier < currentPercentile);
+  if (targetTier === undefined) return null;
+
+  const targetRank = Math.max(1, Math.floor((targetTier / 100) * totalPlugins));
+  const thresholdEntry = sortedDownloads[Math.min(totalPlugins - 1, targetRank - 1)];
+  if (!thresholdEntry) return null;
+
+  const targetDownloads = thresholdEntry.downloads;
+  const downloadsRemaining = Math.max(1, targetDownloads - downloads);
+
+  return {
+    label: `Top ${targetTier}\u00A0%`,
+    targetPercentile: targetTier,
+    targetRank,
+    targetDownloads,
+    downloadsRemaining,
+  };
 }
 
 function computeClientEcosystemGap(
   downloads: number,
-  sortedDownloads: Array<{ id: string; downloads: number }>
+  sortedDownloads: Array<{ id: string; downloads: number }>,
+  pluginNamesById: Map<string, string> | null
 ): EcosystemGap {
   const totalPlugins = sortedDownloads.length;
   if (totalPlugins === 0) {
@@ -175,6 +342,8 @@ function computeClientEcosystemGap(
       percentile: 0,
       nextRank: null,
       downloadsToNextRank: null,
+      nextRankPluginName: null,
+      nextTierTarget: null,
     };
   }
 
@@ -191,6 +360,7 @@ function computeClientEcosystemGap(
 
   const rank = higherCount + 1;
   const percentile = Number(((rank / totalPlugins) * 100).toFixed(1));
+  const nextTierTarget = computeNextTierTarget(downloads, percentile, sortedDownloads);
 
   if (!lastHigher) {
     return {
@@ -199,6 +369,8 @@ function computeClientEcosystemGap(
       percentile,
       nextRank: null,
       downloadsToNextRank: 0,
+      nextRankPluginName: null,
+      nextTierTarget: null,
     };
   }
 
@@ -214,13 +386,16 @@ function computeClientEcosystemGap(
     }
   }
 
+  const resolvedName = pluginNamesById?.get(lastHigher.id) ?? null;
+
   return {
     rank,
     totalPlugins,
     percentile,
     nextRank: higherThanNextTier + 1,
     downloadsToNextRank,
-    nextRankPluginName: null,
+    nextRankPluginName: resolvedName,
+    nextTierTarget,
   };
 }
 
@@ -242,18 +417,19 @@ export async function mergeLiveObsidianStats(
 ): Promise<LiveSyncResult> {
   const { forceRefresh = false, signal } = options;
 
-  const [obsidianStats, repoResults] = await Promise.all([
+  const [obsidianStats, pluginNamesById, repoResults] = await Promise.all([
     fetchObsidianStats(signal),
+    fetchCommunityPluginNames(signal),
     Promise.all(
       dataset.plugins.map(async (plugin) => ({
-        id: plugin.id,
-        result: await fetchRepoManifestDownloads(plugin.repo, forceRefresh, signal),
+        plugin,
+        result: await fetchRepoVersionsLive(plugin, forceRefresh, signal),
       }))
     ),
   ]);
 
   const githubById = new Map<string, RepoLiveResult>(
-    repoResults.map((entry) => [entry.id, entry.result])
+    repoResults.map((entry) => [entry.plugin.id, entry.result])
   );
 
   const githubSuccessCount = repoResults.filter((e) => e.result.downloads !== null).length;
@@ -272,10 +448,12 @@ export async function mergeLiveObsidianStats(
   const targetDate =
     latestExisting && latestExisting.date > todayUtc ? latestExisting.date : todayUtc;
 
-  // Build effective download count per plugin: never dip below Obsidian's official count
   const effectiveDownloadsById = new Map<string, number>();
+  const releasesById: Record<string, PluginRelease[]> = {};
+
   for (const plugin of dataset.plugins) {
-    const obsidianVal = obsidianStats?.[plugin.id]?.downloads;
+    const obsidianEntry = obsidianStats?.[plugin.id];
+    const obsidianVal = obsidianEntry?.downloads;
     const snapshotVal = latestExisting?.plugins[plugin.id]?.downloads;
     const baseline =
       typeof obsidianVal === 'number'
@@ -283,13 +461,21 @@ export async function mergeLiveObsidianStats(
         : typeof snapshotVal === 'number'
         ? snapshotVal
         : 0;
-    const githubVal = githubById.get(plugin.id)?.downloads;
+    const ghResult = githubById.get(plugin.id);
+    const githubVal = ghResult?.downloads;
     const effective =
       typeof githubVal === 'number' ? Math.max(baseline, githubVal) : baseline;
     effectiveDownloadsById.set(plugin.id, effective);
+
+    if (ghResult?.releases && ghResult.releases.length > 0) {
+      releasesById[plugin.id] = ghResult.releases;
+    } else if (obsidianEntry) {
+      releasesById[plugin.id] = buildFallbackReleasesFromObsidian(plugin, obsidianEntry);
+    } else if (dataset.releases?.[plugin.id]) {
+      releasesById[plugin.id] = dataset.releases[plugin.id];
+    }
   }
 
-  // Merge effective live counts into ecosystem index for consistent live ranking
   let sortedDownloads: Array<{ id: string; downloads: number }> | null = null;
   let ranks: Map<string, number> | null = null;
 
@@ -332,13 +518,14 @@ export async function mergeLiveObsidianStats(
 
     if (sortedDownloads) {
       const existingGap = dataset.ecosystem[plugin.id];
-      const liveGap = computeClientEcosystemGap(dl, sortedDownloads);
+      const liveGap = computeClientEcosystemGap(dl, sortedDownloads, pluginNamesById);
       nextEcosystem[plugin.id] = {
         ...liveGap,
         nextRankPluginName:
-          existingGap && existingGap.rank === liveGap.rank
+          liveGap.nextRankPluginName ??
+          (existingGap && existingGap.rank === liveGap.rank
             ? existingGap.nextRankPluginName
-            : liveGap.nextRankPluginName,
+            : null),
       };
     }
   }
@@ -363,7 +550,6 @@ export async function mergeLiveObsidianStats(
     });
 
   if (hasIntradayIncrease) {
-    // Keep Obsidian's 00:15 UTC snapshot intact so yesterday's 24h delta isn't inflated into a 30–47h bucket
     nextHistory.push({ ...mergedSnapshot, isLive: true });
   } else if (latestExisting && latestExisting.date === targetDate) {
     nextHistory[nextHistory.length - 1] = mergedSnapshot;
@@ -374,13 +560,18 @@ export async function mergeLiveObsidianStats(
   const existingPortfolio = dataset.portfolioRankEquivalent;
   const nextPortfolioRank = sortedDownloads
     ? (() => {
-        const livePortfolio = computeClientEcosystemGap(portfolioDownloads, sortedDownloads);
+        const livePortfolio = computeClientEcosystemGap(
+          portfolioDownloads,
+          sortedDownloads,
+          pluginNamesById
+        );
         return {
           ...livePortfolio,
           nextRankPluginName:
-            existingPortfolio && existingPortfolio.rank === livePortfolio.rank
+            livePortfolio.nextRankPluginName ??
+            (existingPortfolio && existingPortfolio.rank === livePortfolio.rank
               ? existingPortfolio.nextRankPluginName
-              : livePortfolio.nextRankPluginName,
+              : null),
         };
       })()
     : existingPortfolio;
@@ -390,7 +581,7 @@ export async function mergeLiveObsidianStats(
   const source: LiveSource = isFullGitHubLive ? 'github-live' : 'obsidian-daily';
 
   const message = isFullGitHubLive
-    ? 'Echtzeit-Abgleich über GitHub-Releases (manifest.json)'
+    ? 'Echtzeit-Abgleich über GitHub (manifest.json & main.js)'
     : anyRateLimited
     ? 'GitHub-API-Limit erreicht (60/Std.) – zeige täglichen Obsidian-Stand (~01:15 Uhr)'
     : 'Täglicher Obsidian-Stand von obsidianmd/obsidian-releases (~01:15 Uhr)';
@@ -404,6 +595,7 @@ export async function mergeLiveObsidianStats(
       ecosystem: nextEcosystem,
       portfolioRankEquivalent: nextPortfolioRank,
       history: nextHistory,
+      releases: releasesById,
     },
   };
 }

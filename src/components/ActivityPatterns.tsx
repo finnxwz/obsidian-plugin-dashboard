@@ -21,6 +21,9 @@ const HEATMAP_LEVEL_VARS: Record<HeatmapDay['level'], string> = {
 
 export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
   const [hoveredDay, setHoveredDay] = useState<HeatmapDay | null>(null);
+  const [pinnedDay, setPinnedDay] = useState<HeatmapDay | null>(null);
+
+  const inspectedDay = hoveredDay ?? pinnedDay;
 
   const weeks = useMemo(() => {
     const out: HeatmapDay[][] = [];
@@ -60,11 +63,10 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
   );
 
   const activeNonZeroDays = useMemo(
-    () => analytics.fullSeries.filter((p) => p.dailyDelta > 0).length,
-    [analytics.fullSeries]
+    () => analytics.completedSeries.filter((p) => p.dailyDelta > 0).length,
+    [analytics.completedSeries]
   );
 
-  // Adapt tile size smoothly as history grows from weeks to a full year
   const cellSize = weeks.length <= 14 ? 22 : weeks.length <= 28 ? 16 : 13;
   const cellGap = weeks.length <= 14 ? 4 : 3;
   const colStride = cellSize + cellGap;
@@ -82,18 +84,37 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
               Download-Aktivität
             </h2>
             <p className="mt-0.5 min-h-[18px] tabular-nums text-xs text-[var(--text-secondary)]">
-              {hoveredDay ? (
-                hoveredDay.inScope ? (
+              {inspectedDay ? (
+                inspectedDay.inScope ? (
                   <>
                     <strong className="font-semibold text-[var(--text-primary)]">
-                      {formatWeekdayDate(hoveredDay.date)}:
+                      {formatWeekdayDate(inspectedDay.date)}:
                     </strong>{' '}
-                    +{formatNumber(hoveredDay.delta)}{' '}
-                    {hoveredDay.delta === 1 ? 'Download' : 'Downloads'} (Gesamt{' '}
-                    {formatNumber(hoveredDay.cumulative)})
+                    +{formatNumber(inspectedDay.delta)}{' '}
+                    {inspectedDay.delta === 1 ? 'Download' : 'Downloads'}
+                    {inspectedDay.liveExtraDelta ? (
+                      <span className="text-[var(--accent-gain)]">
+                        {' '}
+                        (+{formatNumber(inspectedDay.liveExtraDelta)} heute live)
+                      </span>
+                    ) : null}{' '}
+                    (Gesamt {formatNumber(inspectedDay.cumulative)})
+                    {inspectedDay.releases.length > 0 && (
+                      <span className="text-[var(--accent-version)]">
+                        {' '}
+                        · {inspectedDay.releases.length === 1 ? 'Neue Version' : 'Neue Versionen'}:{' '}
+                        {inspectedDay.releases
+                          .map((r) =>
+                            analytics.activePlugin
+                              ? r.tag
+                              : `${r.pluginName} ${r.tag}`
+                          )
+                          .join(', ')}
+                      </span>
+                    )}
                   </>
                 ) : (
-                  <span>{formatWeekdayDate(hoveredDay.date)} · Außerhalb des Zeitraums</span>
+                  <span>{formatWeekdayDate(inspectedDay.date)} · Außerhalb des Zeitraums</span>
                 )
               ) : (
                 <span>
@@ -150,7 +171,8 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                       style={{ gap: `${cellGap}px` }}
                     >
                       {week.map((day) => {
-                        const isHovered = hoveredDay?.date === day.date;
+                        const isSelected = inspectedDay?.date === day.date;
+                        const hasNewVersion = day.inScope && day.releases.length > 0;
                         return (
                           <button
                             key={day.date}
@@ -158,9 +180,15 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                             onMouseEnter={() => setHoveredDay(day)}
                             onFocus={() => setHoveredDay(day)}
                             onBlur={() => setHoveredDay(null)}
+                            onClick={() =>
+                              setPinnedDay((prev) => (prev?.date === day.date ? null : day))
+                            }
+                            aria-pressed={pinnedDay?.date === day.date}
                             aria-label={
                               day.inScope
-                                ? `${formatWeekdayDate(day.date)}: ${day.delta} Downloads`
+                                ? `${formatWeekdayDate(day.date)}: ${day.delta} Downloads${
+                                    hasNewVersion ? `, Neue Version ${day.releases[0].tag}` : ''
+                                  }`
                                 : `${formatWeekdayDate(day.date)}: keine Daten`
                             }
                             style={{
@@ -170,12 +198,19 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                                 ? HEATMAP_LEVEL_VARS[day.level]
                                 : 'transparent',
                             }}
-                            className={`rounded-[4px] transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                            className={`relative rounded-[4px] transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
                               day.inScope
                                 ? 'border border-black/[0.05] dark:border-white/[0.06]'
                                 : 'border border-dashed border-[var(--border-subtle)]/70 opacity-45'
-                            } ${isHovered ? 'scale-110 ring-1 ring-[var(--text-primary)]' : ''}`}
-                          />
+                            } ${isSelected ? 'scale-110 ring-1 ring-[var(--text-primary)]' : ''}`}
+                          >
+                            {hasNewVersion && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--accent-version)] ring-1 ring-[var(--bg-canvas)]"
+                              />
+                            )}
+                          </button>
                         );
                       })}
                     </div>
@@ -186,8 +221,16 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
           </div>
 
           {/* Heatmap legend */}
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-tertiary)]">
-            <span>Tägliche Intensität (Skala nach Quantilen)</span>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-tertiary)]">
+            <div className="flex items-center gap-3">
+              <span>Tägliche Intensität (Quantile)</span>
+              {analytics.releasesInScope.some((r) => Boolean(r.publishedDate)) && (
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-version)]" />
+                  <span>Neue Version</span>
+                </span>
+              )}
+            </div>
             <div className="flex items-center gap-1.5">
               <span>Weniger</span>
               {([0, 1, 2, 3, 4] as const).map((lvl) => (
@@ -210,7 +253,7 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
             Wochentags-Muster
           </h2>
           <p className="mt-0.5 min-h-[18px] text-xs text-[var(--text-tertiary)]">
-            Durchschnittliche Downloads pro Wochentag (gesamte Historie)
+            Durchschnittliche Downloads pro Wochentag (abgeschlossene Tage)
           </p>
         </div>
 
@@ -223,7 +266,10 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
               );
 
               return (
-                <div key={bucket.weekdayIndex} className="grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-3">
+                <div
+                  key={bucket.weekdayIndex}
+                  className="grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-3"
+                >
                   <span
                     className={`text-xs ${
                       bucket.isPeak
