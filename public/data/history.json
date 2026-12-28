@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T06:22:02.641Z",
-  "sourceCommit": "5ebcf8cbc1df642768d60ae05e5f4b576b14786f",
+  "generatedAt": "2026-12-28T07:16:42.893Z",
+  "sourceCommit": "1a2324dc9298392314d0706e57ecad223a181c90",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9219,
-      "totalPlugins": 12228,
-      "percentile": 75.4,
-      "nextRank": 9202,
+      "rank": 9228,
+      "totalPlugins": 12300,
+      "percentile": 75,
+      "nextRank": 9211,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wireloom"
+      "nextRankPluginName": "Wallvia"
     },
     "notemoji": {
-      "rank": 6913,
-      "totalPlugins": 12228,
-      "percentile": 56.5,
-      "nextRank": 6910,
+      "rank": 6895,
+      "totalPlugins": 12300,
+      "percentile": 56.1,
+      "nextRank": 6887,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "OmniSync GDrive"
+      "nextRankPluginName": "Trips"
     },
     "cloudboard": {
-      "rank": 7542,
-      "totalPlugins": 12228,
-      "percentile": 61.7,
-      "nextRank": 7531,
+      "rank": 7562,
+      "totalPlugins": 12300,
+      "percentile": 61.5,
+      "nextRank": 7549,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Video Learning Notes"
+      "nextRankPluginName": "Whimsical"
     },
     "mediahide": {
-      "rank": 8150,
-      "totalPlugins": 12228,
-      "percentile": 66.7,
-      "nextRank": 8135,
+      "rank": 8073,
+      "totalPlugins": 12300,
+      "percentile": 65.6,
+      "nextRank": 8063,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Writing Better"
+      "nextRankPluginName": "Tagging Folder"
     },
     "tidylinks": {
-      "rank": 11520,
-      "totalPlugins": 12228,
+      "rank": 11584,
+      "totalPlugins": 12300,
       "percentile": 94.2,
-      "nextRank": 11480,
+      "nextRank": 11550,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Virtual Table"
+      "nextRankPluginName": "with Agent"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5067,
-    "totalPlugins": 12228,
-    "percentile": 41.4,
-    "nextRank": 5066,
+    "rank": 5047,
+    "totalPlugins": 12300,
+    "percentile": 41,
+    "nextRank": 5044,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Repertoire"
+    "nextRankPluginName": "Wispr Flow Sync"
   },
   "history": [
     {
@@ -1492,6 +1492,32 @@
         "tidylinks": {
           "downloads": 39,
           "rank": 11520
+        }
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "totalPlugins": 12300,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 127,
+          "rank": 9228
+        },
+        "notemoji": {
+          "downloads": 339,
+          "rank": 6895
+        },
+        "cloudboard": {
+          "downloads": 251,
+          "rank": 7562
+        },
+        "mediahide": {
+          "downloads": 204,
+          "rank": 8073
+        },
+        "tidylinks": {
+          "downloads": 39,
+          "rank": 11584
         }
       }
     }
