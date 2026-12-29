@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T07:16:42.893Z",
-  "sourceCommit": "1a2324dc9298392314d0706e57ecad223a181c90",
+  "generatedAt": "2026-12-29T07:35:43.026Z",
+  "sourceCommit": "dd877f9b502169745d75ac4f0d8f4b120c48521b",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9228,
-      "totalPlugins": 12300,
-      "percentile": 75,
-      "nextRank": 9211,
+      "rank": 9259,
+      "totalPlugins": 12379,
+      "percentile": 74.8,
+      "nextRank": 9241,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Wallvia"
+      "nextRankPluginName": "Syncify"
     },
     "notemoji": {
-      "rank": 6895,
-      "totalPlugins": 12300,
-      "percentile": 56.1,
-      "nextRank": 6887,
+      "rank": 6876,
+      "totalPlugins": 12379,
+      "percentile": 55.5,
+      "nextRank": 6867,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Trips"
+      "nextRankPluginName": "Vault Web"
     },
     "cloudboard": {
-      "rank": 7562,
-      "totalPlugins": 12300,
-      "percentile": 61.5,
-      "nextRank": 7549,
+      "rank": 7476,
+      "totalPlugins": 12379,
+      "percentile": 60.4,
+      "nextRank": 7466,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Whimsical"
+      "nextRankPluginName": "Vinyl Life"
     },
     "mediahide": {
-      "rank": 8073,
-      "totalPlugins": 12300,
-      "percentile": 65.6,
-      "nextRank": 8063,
+      "rank": 7983,
+      "totalPlugins": 12379,
+      "percentile": 64.5,
+      "nextRank": 7970,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Tagging Folder"
+      "nextRankPluginName": "Waitforit Companion"
     },
     "tidylinks": {
-      "rank": 11584,
-      "totalPlugins": 12300,
-      "percentile": 94.2,
-      "nextRank": 11550,
+      "rank": 11372,
+      "totalPlugins": 12379,
+      "percentile": 91.9,
+      "nextRank": 11334,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "with Agent"
+      "nextRankPluginName": "Video Tools"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 5047,
-    "totalPlugins": 12300,
-    "percentile": 41,
-    "nextRank": 5044,
+    "rank": 4991,
+    "totalPlugins": 12379,
+    "percentile": 40.3,
+    "nextRank": 4990,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Wispr Flow Sync"
+    "nextRankPluginName": "Research Connected"
   },
   "history": [
     {
@@ -1518,6 +1518,32 @@
         "tidylinks": {
           "downloads": 39,
           "rank": 11584
+        }
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "totalPlugins": 12379,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 127,
+          "rank": 9259
+        },
+        "notemoji": {
+          "downloads": 345,
+          "rank": 6876
+        },
+        "cloudboard": {
+          "downloads": 262,
+          "rank": 7476
+        },
+        "mediahide": {
+          "downloads": 213,
+          "rank": 7983
+        },
+        "tidylinks": {
+          "downloads": 46,
+          "rank": 11372
         }
       }
     }
