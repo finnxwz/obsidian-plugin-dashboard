@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T07:35:43.026Z",
-  "sourceCommit": "dd877f9b502169745d75ac4f0d8f4b120c48521b",
+  "generatedAt": "2026-12-30T07:03:40.333Z",
+  "sourceCommit": "3782a2247d782cc7873a9a7fd3b0651d8a8929ad",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9259,
-      "totalPlugins": 12379,
-      "percentile": 74.8,
-      "nextRank": 9241,
+      "rank": 9293,
+      "totalPlugins": 12436,
+      "percentile": 74.7,
+      "nextRank": 9276,
       "downloadsToNextRank": 1,
       "nextRankPluginName": "Syncify"
     },
     "notemoji": {
-      "rank": 6876,
-      "totalPlugins": 12379,
-      "percentile": 55.5,
-      "nextRank": 6867,
+      "rank": 6869,
+      "totalPlugins": 12436,
+      "percentile": 55.2,
+      "nextRank": 6866,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Vault Web"
+      "nextRankPluginName": "MindTree"
     },
     "cloudboard": {
-      "rank": 7476,
-      "totalPlugins": 12379,
-      "percentile": 60.4,
-      "nextRank": 7466,
+      "rank": 7461,
+      "totalPlugins": 12436,
+      "percentile": 60,
+      "nextRank": 7448,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Vinyl Life"
+      "nextRankPluginName": "VaultCast"
     },
     "mediahide": {
-      "rank": 7983,
-      "totalPlugins": 12379,
-      "percentile": 64.5,
-      "nextRank": 7970,
+      "rank": 7961,
+      "totalPlugins": 12436,
+      "percentile": 64,
+      "nextRank": 7949,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Waitforit Companion"
+      "nextRankPluginName": "ZeroCloud Clip"
     },
     "tidylinks": {
-      "rank": 11372,
-      "totalPlugins": 12379,
-      "percentile": 91.9,
-      "nextRank": 11334,
+      "rank": 11284,
+      "totalPlugins": 12436,
+      "percentile": 90.7,
+      "nextRank": 11242,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Video Tools"
+      "nextRankPluginName": "ZAgent"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 4991,
-    "totalPlugins": 12379,
-    "percentile": 40.3,
-    "nextRank": 4990,
+    "rank": 4974,
+    "totalPlugins": 12436,
+    "percentile": 40,
+    "nextRank": 4972,
     "downloadsToNextRank": 1,
-    "nextRankPluginName": "Research Connected"
+    "nextRankPluginName": "Previous Daily Note"
   },
   "history": [
     {
@@ -1544,6 +1544,32 @@
         "tidylinks": {
           "downloads": 46,
           "rank": 11372
+        }
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "totalPlugins": 12436,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 127,
+          "rank": 9293
+        },
+        "notemoji": {
+          "downloads": 348,
+          "rank": 6869
+        },
+        "cloudboard": {
+          "downloads": 266,
+          "rank": 7461
+        },
+        "mediahide": {
+          "downloads": 217,
+          "rank": 7961
+        },
+        "tidylinks": {
+          "downloads": 50,
+          "rank": 11284
         }
       }
     }
