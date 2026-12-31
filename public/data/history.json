@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-30T07:03:40.333Z",
-  "sourceCommit": "3782a2247d782cc7873a9a7fd3b0651d8a8929ad",
+  "generatedAt": "2026-12-31T07:07:55.104Z",
+  "sourceCommit": "fdc6bae07078f9d85d223087aa8c1aa9fe3bc531",
   "githubUsername": "finnxwz",
   "plugins": [
     {
@@ -46,53 +46,53 @@
   ],
   "ecosystem": {
     "tidytasks": {
-      "rank": 9293,
-      "totalPlugins": 12436,
-      "percentile": 74.7,
-      "nextRank": 9276,
+      "rank": 9329,
+      "totalPlugins": 12503,
+      "percentile": 74.6,
+      "nextRank": 9308,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "Syncify"
+      "nextRankPluginName": "Weight BMI Tracker"
     },
     "notemoji": {
-      "rank": 6869,
-      "totalPlugins": 12436,
-      "percentile": 55.2,
-      "nextRank": 6866,
+      "rank": 6848,
+      "totalPlugins": 12503,
+      "percentile": 54.8,
+      "nextRank": 6844,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "MindTree"
+      "nextRankPluginName": "VOID Nexus"
     },
     "cloudboard": {
-      "rank": 7461,
-      "totalPlugins": 12436,
-      "percentile": 60,
-      "nextRank": 7448,
+      "rank": 7480,
+      "totalPlugins": 12503,
+      "percentile": 59.8,
+      "nextRank": 7472,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "VaultCast"
+      "nextRankPluginName": "Wiki Builder"
     },
     "mediahide": {
-      "rank": 7961,
-      "totalPlugins": 12436,
-      "percentile": 64,
-      "nextRank": 7949,
+      "rank": 7858,
+      "totalPlugins": 12503,
+      "percentile": 62.8,
+      "nextRank": 7843,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "ZeroCloud Clip"
+      "nextRankPluginName": "RecallFlow AI"
     },
     "tidylinks": {
-      "rank": 11284,
-      "totalPlugins": 12436,
-      "percentile": 90.7,
-      "nextRank": 11242,
+      "rank": 11223,
+      "totalPlugins": 12503,
+      "percentile": 89.8,
+      "nextRank": 11187,
       "downloadsToNextRank": 1,
-      "nextRankPluginName": "ZAgent"
+      "nextRankPluginName": "Zadachi"
     }
   },
   "portfolioRankEquivalent": {
-    "rank": 4974,
-    "totalPlugins": 12436,
-    "percentile": 40,
-    "nextRank": 4972,
-    "downloadsToNextRank": 1,
-    "nextRankPluginName": "Previous Daily Note"
+    "rank": 4940,
+    "totalPlugins": 12503,
+    "percentile": 39.5,
+    "nextRank": 4935,
+    "downloadsToNextRank": 2,
+    "nextRankPluginName": "TubeSage"
   },
   "history": [
     {
@@ -1570,6 +1570,32 @@
         "tidylinks": {
           "downloads": 50,
           "rank": 11284
+        }
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "totalPlugins": 12503,
+      "plugins": {
+        "tidytasks": {
+          "downloads": 128,
+          "rank": 9329
+        },
+        "notemoji": {
+          "downloads": 356,
+          "rank": 6848
+        },
+        "cloudboard": {
+          "downloads": 267,
+          "rank": 7480
+        },
+        "mediahide": {
+          "downloads": 230,
+          "rank": 7858
+        },
+        "tidylinks": {
+          "downloads": 54,
+          "rank": 11223
         }
       }
     }
