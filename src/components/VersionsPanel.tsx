@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { PluginRelease } from '../types/stats';
 import { formatDateShort, formatNumber, formatPercent } from '../utils/format';
@@ -105,7 +105,7 @@ export function VersionsPanel({ pluginName, versions, isLoading }: VersionsPanel
         )}
       </div>
 
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5">
         {versions.length === 0 ? (
           <p className="py-4 text-xs text-[var(--text-tertiary)]">
             {isLoading
@@ -140,7 +140,7 @@ export function VersionsPanel({ pluginName, versions, isLoading }: VersionsPanel
                           </span>
                         )}
                         {ver.isLatest && (
-                          <span className="rounded bg-[var(--accent-gain-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-gain)]">
+                          <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                             Aktuell
                           </span>
                         )}
@@ -152,8 +152,9 @@ export function VersionsPanel({ pluginName, versions, isLoading }: VersionsPanel
                       </div>
 
                       <div className="flex shrink-0 items-baseline gap-2.5 tabular-nums">
-                        <span className="font-semibold text-[var(--text-primary)]">
-                          {formatNumber(count)}
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                          <Download className="h-3 w-3 text-[var(--text-tertiary)]" aria-hidden="true" />
+                          <span>{formatNumber(count)}</span>
                         </span>
                         <span className="w-11 text-right text-[11px] text-[var(--text-tertiary)]">
                           {formatPercent(sharePct)}

@@ -135,7 +135,7 @@ export function RankTrendPanel({ analytics }: RankTrendPanelProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+      <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5">
         <div
           ref={containerRef}
           className="select-none"

@@ -242,15 +242,27 @@ export function App() {
         {/* TIER 2: Clean Hairline Supporting Metrics Strip */}
         <MetricStrip analytics={analytics} />
 
-        {/* TIER 3: Asymmetric Analytical Split */}
-        <section
-          aria-label="Portfolio und Ökosystem"
-          className="grid grid-cols-1 gap-6 py-8 lg:grid-cols-12 lg:items-stretch"
-        >
-          <div className="flex flex-col lg:col-span-7">
-            {analytics.activePlugin ? (
+        {/* TIER 3: Full-width Portfolio + Highlights/Milestones row on homepage, or 7/5 split on single plugin */}
+        {analytics.activePlugin ? (
+          <section
+            aria-label="Rang und Ökosystem"
+            className="grid grid-cols-1 gap-6 py-8 lg:grid-cols-12 lg:items-stretch"
+          >
+            <div className="flex flex-col lg:col-span-7">
               <RankTrendPanel analytics={analytics} />
-            ) : (
+            </div>
+
+            <div className="flex flex-col lg:col-span-5">
+              <EcosystemMilestonesPanel
+                analytics={analytics}
+                layout="stacked"
+                onSelectPlugin={(id) => setSelectedScope(id)}
+              />
+            </div>
+          </section>
+        ) : (
+          <>
+            <section aria-label="Portfolio-Vergleich" className="py-8">
               <PortfolioTable
                 plugins={analytics.portfolioSummary}
                 totalDownloads={analytics.currentDownloads}
@@ -264,16 +276,15 @@ export function App() {
                 timeframeLabel={analytics.timeframeLabel}
                 onSelectPlugin={(id) => setSelectedScope(id)}
               />
-            )}
-          </div>
+            </section>
 
-          <div className="flex flex-col lg:col-span-5">
             <EcosystemMilestonesPanel
               analytics={analytics}
+              layout="horizontal"
               onSelectPlugin={(id) => setSelectedScope(id)}
             />
-          </div>
-        </section>
+          </>
+        )}
 
         {/* TIER 3B (Single plugin only): Versions & manifest.json vs main.js breakdown */}
         {analytics.activePlugin && (

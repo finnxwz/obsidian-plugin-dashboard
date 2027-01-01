@@ -67,6 +67,19 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
     [analytics.completedSeries]
   );
 
+  const strongestDayDate = useMemo(() => {
+    let bestDate: string | null = null;
+    let bestDelta = 0;
+    for (const day of analytics.heatmapDays) {
+      if (!day.inScope || day.delta <= 0) continue;
+      if (day.delta >= bestDelta) {
+        bestDelta = day.delta;
+        bestDate = day.date;
+      }
+    }
+    return bestDate;
+  }, [analytics.heatmapDays]);
+
   const cellSize = weeks.length <= 14 ? 22 : weeks.length <= 28 ? 16 : 13;
   const cellGap = weeks.length <= 14 ? 4 : 3;
   const colStride = cellSize + cellGap;
@@ -99,17 +112,10 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                       </span>
                     ) : null}{' '}
                     (Gesamt {formatNumber(inspectedDay.cumulative)})
-                    {inspectedDay.releases.length > 0 && (
-                      <span className="text-[var(--accent-version)]">
+                    {strongestDayDate === inspectedDay.date && (
+                      <span className="font-medium text-[var(--text-primary)]">
                         {' '}
-                        · {inspectedDay.releases.length === 1 ? 'Neue Version' : 'Neue Versionen'}:{' '}
-                        {inspectedDay.releases
-                          .map((r) =>
-                            analytics.activePlugin
-                              ? r.tag
-                              : `${r.pluginName} ${r.tag}`
-                          )
-                          .join(', ')}
+                        · Stärkster Tag
                       </span>
                     )}
                   </>
@@ -126,7 +132,7 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+        <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5">
           <div className="overflow-x-auto pb-1">
             <div className="inline-flex flex-col">
               {/* Month header row */}
@@ -172,7 +178,8 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                     >
                       {week.map((day) => {
                         const isSelected = inspectedDay?.date === day.date;
-                        const hasNewVersion = day.inScope && day.releases.length > 0;
+                        const isStrongestDay = day.inScope && strongestDayDate === day.date;
+                        const crownSize = Math.max(9, Math.round(cellSize * 0.62));
                         return (
                           <button
                             key={day.date}
@@ -187,7 +194,7 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                             aria-label={
                               day.inScope
                                 ? `${formatWeekdayDate(day.date)}: ${day.delta} Downloads${
-                                    hasNewVersion ? `, Neue Version ${day.releases[0].tag}` : ''
+                                    isStrongestDay ? ', Stärkster Tag' : ''
                                   }`
                                 : `${formatWeekdayDate(day.date)}: keine Daten`
                             }
@@ -198,17 +205,24 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
                                 ? HEATMAP_LEVEL_VARS[day.level]
                                 : 'transparent',
                             }}
-                            className={`relative rounded-[4px] transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                            className={`relative inline-flex items-center justify-center rounded-[4px] transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
                               day.inScope
                                 ? 'border border-black/[0.05] dark:border-white/[0.06]'
                                 : 'border border-dashed border-[var(--border-subtle)]/70 opacity-45'
                             } ${isSelected ? 'scale-110 ring-1 ring-[var(--text-primary)]' : ''}`}
                           >
-                            {hasNewVersion && (
-                              <span
+                            {isStrongestDay && (
+                              <svg
+                                viewBox="0 0 16 16"
                                 aria-hidden="true"
-                                className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--accent-version)] ring-1 ring-[var(--bg-canvas)]"
-                              />
+                                className="pointer-events-none block shrink-0 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]"
+                                style={{ width: `${crownSize}px`, height: `${crownSize}px` }}
+                              >
+                                <path
+                                  fill="currentColor"
+                                  d="M2.2 11.8h11.6l.9-6.2-3.4 2.4L8 3.4 4.7 8 1.3 5.6l.9 6.2Zm.5 1.4a.7.7 0 0 1 0-1.4h10.6a.7.7 0 0 1 0 1.4H2.7Z"
+                                />
+                              </svg>
                             )}
                           </button>
                         );
@@ -224,10 +238,21 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-tertiary)]">
             <div className="flex items-center gap-3">
               <span>Tägliche Intensität (Quantile)</span>
-              {analytics.releasesInScope.some((r) => Boolean(r.publishedDate)) && (
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-version)]" />
-                  <span>Neue Version</span>
+              {strongestDayDate && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px]"
+                    style={{ backgroundColor: 'var(--heatmap-4)' }}
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 16 16" className="h-2.5 w-2.5 text-white">
+                      <path
+                        fill="currentColor"
+                        d="M2.2 11.8h11.6l.9-6.2-3.4 2.4L8 3.4 4.7 8 1.3 5.6l.9 6.2Zm.5 1.4a.7.7 0 0 1 0-1.4h10.6a.7.7 0 0 1 0 1.4H2.7Z"
+                      />
+                    </svg>
+                  </span>
+                  <span>Stärkster Tag</span>
                 </span>
               )}
             </div>
@@ -257,7 +282,7 @@ export function ActivityPatterns({ analytics }: ActivityPatternsProps) {
           </p>
         </div>
 
-        <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5">
+        <div className="flex flex-1 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5">
           <div className="flex flex-1 flex-col justify-between gap-2.5">
             {analytics.weekdays.map((bucket) => {
               const widthPct = Math.max(

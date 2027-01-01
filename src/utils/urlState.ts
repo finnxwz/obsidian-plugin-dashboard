@@ -22,8 +22,8 @@ const VALID_GRANULARITIES = new Set<DailyGranularity>(['day', 'week', 'month']);
 export function readInitialUrlState(): UrlDashboardState {
   const defaults: UrlDashboardState = {
     scope: 'all',
-    timeframe: 'all',
-    chartMode: 'cumulative',
+    timeframe: '30d',
+    chartMode: 'daily',
     granularity: 'day',
     splitByPlugin: false,
     showForecast: false,
@@ -68,8 +68,8 @@ export function writeUrlState(state: UrlDashboardState): void {
   try {
     const params = new URLSearchParams();
     if (state.scope !== 'all') params.set('plugin', state.scope);
-    if (state.timeframe !== 'all') params.set('range', state.timeframe);
-    if (state.chartMode !== 'cumulative') params.set('mode', state.chartMode);
+    if (state.timeframe !== '30d') params.set('range', state.timeframe);
+    if (state.chartMode !== 'daily') params.set('mode', state.chartMode);
     if (state.chartMode === 'daily' && state.granularity !== 'day') {
       params.set('gran', state.granularity);
     }

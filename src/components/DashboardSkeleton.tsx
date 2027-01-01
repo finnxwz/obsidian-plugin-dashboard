@@ -19,9 +19,11 @@ export function DashboardSkeleton() {
         ))}
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="h-64 rounded-xl bg-[var(--bg-subtle)] lg:col-span-7" />
-        <div className="h-64 rounded-xl bg-[var(--bg-subtle)] lg:col-span-5" />
+      <div className="mt-10 h-64 w-full rounded-xl bg-[var(--bg-subtle)]" />
+
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="h-60 rounded-xl bg-[var(--bg-subtle)] lg:col-span-7" />
+        <div className="h-60 rounded-xl bg-[var(--bg-subtle)] lg:col-span-5" />
       </div>
     </div>
   );

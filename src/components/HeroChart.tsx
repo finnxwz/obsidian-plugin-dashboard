@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Download, Tag, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type {
   ChartMode,
@@ -181,8 +181,12 @@ export function HeroChart({
   }, [cumulativeVersionMarkers]);
 
   const isCompact = width < 540;
-  const height = isCompact ? 240 : 296;
-  const padTop = 22;
+  const height = isCompact ? 248 : 304;
+  const showTopVersionRail =
+    showVersions &&
+    hasVisibleVersions &&
+    (chartMode === 'daily' || (chartMode === 'cumulative' && !isSplitCumulative));
+  const padTop = showTopVersionRail ? 36 : 22;
   const padBottom = 30;
   const padLeft = isCompact ? 38 : 48;
   const padRight =
@@ -708,18 +712,114 @@ export function HeroChart({
       ? formatDateFull(series[0].date)
       : '';
 
-  const labeledVersionIndices = useMemo(() => {
-    const allowed = new Set<number>();
-    let lastLabelX = -Infinity;
-    for (const marker of cumulativeVersionMarkers) {
-      const x = toSeriesX(marker.seriesIdx);
-      if (x - lastLabelX >= 46) {
-        allowed.add(marker.seriesIdx);
-        lastLabelX = x;
+  const pluginColorById = useMemo(
+    () => new Map(analytics.portfolioSummary.map((p) => [p.meta.id, p.color])),
+    [analytics.portfolioSummary]
+  );
+
+  const versionFlags = useMemo(() => {
+    if (!showTopVersionRail) return [];
+
+    type RawMarker = {
+      key: string;
+      idx: number;
+      x: number;
+      targetY: number;
+      releases: PluginRelease[];
+    };
+
+    const raw: RawMarker[] = [];
+
+    if (chartMode === 'cumulative' && !isSplitCumulative) {
+      for (const marker of cumulativeVersionMarkers) {
+        raw.push({
+          key: `cum-${marker.seriesIdx}`,
+          idx: marker.seriesIdx,
+          x: toSeriesX(marker.seriesIdx),
+          targetY: toY(marker.downloads),
+          releases: marker.releases,
+        });
       }
+    } else if (chartMode === 'daily') {
+      deltaBuckets.forEach((bucket, idx) => {
+        if (bucket.releases.length === 0) return;
+        raw.push({
+          key: `day-${bucket.key}`,
+          idx,
+          x: toBucketX(idx),
+          targetY: toY(bucket.delta),
+          releases: bucket.releases,
+        });
+      });
     }
-    return allowed;
-  }, [cumulativeVersionMarkers, width, histPlotW]);
+
+    let lastRightEdge = -Infinity;
+    const minLeft = padLeft;
+    const maxRight = width - padRight;
+
+    return raw.map((item) => {
+      const isFocused = hoverIdx === item.idx;
+      const primary = item.releases[0];
+      const baseTag = primary.tag.startsWith('v') ? primary.tag : `v${primary.tag}`;
+      const label =
+        item.releases.length > 1 ? `${baseTag} +${item.releases.length - 1}` : baseTag;
+
+      const uniqueColors = Array.from(
+        new Set(
+          item.releases.map(
+            (r) => pluginColorById.get(r.pluginId) ?? 'var(--text-secondary)'
+          )
+        )
+      ).slice(0, 3);
+
+      const dotsWidth = uniqueColors.length > 0 ? uniqueColors.length * 6 + 4 : 0;
+      const fullWidth = Math.round(label.length * 5.6 + dotsWidth + 12);
+      const compactWidth = Math.max(16, dotsWidth + 8);
+
+      const idealLeft = item.x - fullWidth / 2;
+      const idealRight = item.x + fullWidth / 2;
+      const canShowLabel =
+        idealLeft >= lastRightEdge + 6 &&
+        idealLeft >= minLeft - 4 &&
+        idealRight <= maxRight + 4;
+
+      const pillWidth = canShowLabel ? fullWidth : compactWidth;
+      const pillX = Math.max(
+        minLeft - 4,
+        Math.min(maxRight - pillWidth + 4, item.x - pillWidth / 2)
+      );
+
+      if (canShowLabel) {
+        lastRightEdge = pillX + pillWidth;
+      } else {
+        lastRightEdge = Math.max(lastRightEdge, pillX + pillWidth);
+      }
+
+      return {
+        ...item,
+        isFocused,
+        label,
+        showLabel: canShowLabel,
+        colors: uniqueColors,
+        pillX,
+        pillWidth,
+      };
+    });
+  }, [
+    showTopVersionRail,
+    chartMode,
+    isSplitCumulative,
+    cumulativeVersionMarkers,
+    deltaBuckets,
+    hoverIdx,
+    pluginColorById,
+    width,
+    height,
+    yMetrics,
+    histPlotW,
+    padLeft,
+    padRight,
+  ]);
 
   return (
     <section aria-label="Download-Verlauf" className="pt-6 pb-2 sm:pt-8">
@@ -735,15 +835,24 @@ export function HeroChart({
           </div>
 
           {/* Giant Trade Republic Hero Figure */}
-          <div className="mt-1 flex items-baseline gap-3">
-            <span className="tabular-nums text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
-              {heroPrimaryValue}
-            </span>
-            {chartMode === 'daily' && !scrubbedBucket && (
-              <span className="text-sm font-medium text-[var(--text-tertiary)]">
-                Downloads
-              </span>
+          <div className="mt-1 flex items-center gap-2.5">
+            {(chartMode !== 'launch' || hoverIdx === null) && (
+              <Download
+                className="h-6 w-6 shrink-0 text-[var(--text-tertiary)] sm:h-7 sm:w-7"
+                strokeWidth={1.9}
+                aria-hidden="true"
+              />
             )}
+            <div className="flex items-baseline gap-2.5">
+              <span className="tabular-nums text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
+                {heroPrimaryValue}
+              </span>
+              {chartMode === 'daily' && !scrubbedBucket && (
+                <span className="text-sm font-medium text-[var(--text-tertiary)]">
+                  Downloads
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Live delta, scrubbing breakdown & context line */}
@@ -796,14 +905,30 @@ export function HeroChart({
                 <span className="text-[var(--text-secondary)]">{heroContextLabel}</span>
 
                 {scrubbedVersions.length > 0 && showVersions && (
-                  <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-version)]">
-                    <span>·</span>
-                    <span>
-                      {scrubbedVersions.length === 1 ? 'Neue Version' : 'Neue Versionen'}:{' '}
-                      {scrubbedVersions
-                        .map((r) => (isPortfolio ? `${r.pluginName} ${r.tag}` : r.tag))
-                        .join(', ')}
-                    </span>
+                  <span className="inline-flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[var(--text-primary)]">
+                    <span className="text-[var(--text-tertiary)]">·</span>
+                    <Tag className="h-3 w-3 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
+                    {scrubbedVersions.map((r, i) => (
+                      <span
+                        key={`${r.pluginId}-${r.tag}`}
+                        className="inline-flex items-center gap-1"
+                      >
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor:
+                              pluginColorById.get(r.pluginId) ?? 'var(--text-secondary)',
+                          }}
+                          aria-hidden="true"
+                        />
+                        <span className="tabular-nums">
+                          {isPortfolio ? `${r.pluginName} ${r.tag}` : r.tag}
+                        </span>
+                        {i < scrubbedVersions.length - 1 && (
+                          <span className="text-[var(--text-tertiary)]">,</span>
+                        )}
+                      </span>
+                    ))}
                   </span>
                 )}
 
@@ -934,11 +1059,7 @@ export function HeroChart({
                       : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-tertiary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      showVersions ? 'bg-[var(--accent-version)]' : 'bg-[var(--text-tertiary)]'
-                    }`}
-                  />
+                  <Tag className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>Neue Versionen</span>
                 </button>
               )}
@@ -1016,7 +1137,7 @@ export function HeroChart({
               );
             })}
 
-            {/* MODE 1A: CUMULATIVE SINGLE LINE + OPTIONAL FORECAST + VERSION MARKERS */}
+            {/* MODE 1A: CUMULATIVE SINGLE LINE + OPTIONAL FORECAST */}
             {chartMode === 'cumulative' && !isSplitCumulative && (
               <g>
                 <path d={cumulativePaths.area} fill={`url(#area-${gradientId})`} />
@@ -1028,65 +1149,6 @@ export function HeroChart({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-
-                {/* New version markers along curve in complementary coral-terracotta */}
-                {showVersions &&
-                  cumulativeVersionMarkers.map((marker) => {
-                    const x = toSeriesX(marker.seriesIdx);
-                    const y = toY(marker.downloads);
-                    const isFocused = hoverIdx === marker.seriesIdx;
-                    const primaryRel = marker.releases[0];
-                    const showText =
-                      !isPortfolio &&
-                      labeledVersionIndices.has(marker.seriesIdx) &&
-                      !isFocused &&
-                      marker.seriesIdx > 0;
-                    const shortTag = primaryRel.tag.startsWith('v')
-                      ? primaryRel.tag
-                      : `v${primaryRel.tag}`;
-
-                    return (
-                      <g key={`ver-${marker.seriesIdx}`}>
-                        <line
-                          x1={x}
-                          x2={x}
-                          y1={y + 4}
-                          y2={padTop + plotH}
-                          stroke="var(--accent-version)"
-                          strokeWidth="1"
-                          strokeDasharray="2 3"
-                          strokeOpacity={isFocused ? 0.7 : isPortfolio ? 0.22 : 0.34}
-                        />
-                        <circle
-                          cx={x}
-                          cy={y}
-                          r={isFocused ? 4.5 : isPortfolio ? 2.75 : 3.25}
-                          fill="var(--accent-version)"
-                          stroke="var(--bg-canvas)"
-                          strokeWidth="1.5"
-                        />
-                        {showText && (
-                          <text
-                            x={x}
-                            y={Math.max(padTop + 10, y - 9)}
-                            textAnchor="middle"
-                            fill="var(--accent-version)"
-                            stroke="var(--bg-canvas)"
-                            strokeWidth="3.5"
-                            strokeLinejoin="round"
-                            paintOrder="stroke"
-                            fontSize="10"
-                            fontWeight="500"
-                            className="tabular-nums"
-                          >
-                            {marker.releases.length > 1
-                              ? `${shortTag} +${marker.releases.length - 1}`
-                              : shortTag}
-                          </text>
-                        )}
-                      </g>
-                    );
-                  })}
 
                 {/* Dashed Forecast Continuation */}
                 {isForecastVisible && analytics.forecast && series.length > 0 && (
@@ -1267,16 +1329,6 @@ export function HeroChart({
                             />
                           );
                         })}
-                        {showVersions && bucket.releases.length > 0 && (
-                          <circle
-                            cx={x}
-                            cy={Math.max(padTop + 4, toY(bucket.delta) - 7)}
-                            r="3"
-                            fill="var(--accent-version)"
-                            stroke="var(--bg-canvas)"
-                            strokeWidth="1.5"
-                          />
-                        )}
                       </g>
                     );
                   }
@@ -1305,16 +1357,6 @@ export function HeroChart({
                         strokeDasharray={bucket.isPartial ? '3 2' : undefined}
                         strokeWidth={bucket.isPartial ? 1 : 0}
                       />
-                      {showVersions && bucket.releases.length > 0 && (
-                        <circle
-                          cx={x}
-                          cy={Math.max(padTop + 4, yVal - 7)}
-                          r="3"
-                          fill="var(--accent-version)"
-                          stroke="var(--bg-canvas)"
-                          strokeWidth="1.5"
-                        />
-                      )}
                     </g>
                   );
                 })}
@@ -1447,6 +1489,93 @@ export function HeroChart({
                     })}
                   </g>
                 )}
+              </g>
+            )}
+
+            {/* Clean Top-Rail Version Release Flags (daily + cumulative) */}
+            {showTopVersionRail && versionFlags.length > 0 && (
+              <g>
+                {versionFlags.map((flag) => {
+                  const pillTop = 4;
+                  const pillH = 18;
+                  const stemStartY = pillTop + pillH;
+                  const stemEndY = Math.max(stemStartY + 2, flag.targetY - 4);
+                  const primaryColor = flag.colors[0] ?? 'var(--text-secondary)';
+                  const dotCenterY = pillTop + pillH / 2;
+
+                  return (
+                    <g key={flag.key}>
+                      <line
+                        x1={flag.x}
+                        x2={flag.x}
+                        y1={stemStartY}
+                        y2={stemEndY}
+                        stroke={flag.isFocused ? 'var(--text-primary)' : 'var(--border-default)'}
+                        strokeWidth={flag.isFocused ? '1.25' : '1'}
+                        strokeDasharray="2 3"
+                        strokeOpacity={flag.isFocused ? 0.9 : 0.75}
+                      />
+                      {chartMode === 'cumulative' ? (
+                        <circle
+                          cx={flag.x}
+                          cy={flag.targetY}
+                          r={flag.isFocused ? 4.5 : 3}
+                          fill={primaryColor}
+                          stroke="var(--bg-canvas)"
+                          strokeWidth="1.5"
+                        />
+                      ) : (
+                        <line
+                          x1={flag.x - Math.min(6, activeBarWidth / 2)}
+                          x2={flag.x + Math.min(6, activeBarWidth / 2)}
+                          y1={Math.max(stemStartY + 2, flag.targetY - 2)}
+                          y2={Math.max(stemStartY + 2, flag.targetY - 2)}
+                          stroke={primaryColor}
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                      )}
+                      <rect
+                        x={flag.pillX}
+                        y={pillTop}
+                        width={flag.pillWidth}
+                        height={pillH}
+                        rx="5"
+                        fill={flag.isFocused ? 'var(--text-primary)' : 'var(--bg-card)'}
+                        stroke={flag.isFocused ? 'var(--text-primary)' : 'var(--border-default)'}
+                        strokeWidth="1"
+                      />
+                      {flag.colors.map((dotColor, dotIdx) => (
+                        <circle
+                          key={`${flag.key}-dot-${dotIdx}`}
+                          cx={
+                            flag.showLabel
+                              ? flag.pillX + 8 + dotIdx * 6
+                              : flag.pillX +
+                                flag.pillWidth / 2 +
+                                (dotIdx - (flag.colors.length - 1) / 2) * 5.5
+                          }
+                          cy={dotCenterY}
+                          r="2.4"
+                          fill={dotColor}
+                        />
+                      ))}
+                      {flag.showLabel && (
+                        <text
+                          x={flag.pillX + 8 + flag.colors.length * 6 + 3}
+                          y={pillTop + 12.5}
+                          textAnchor="start"
+                          fill={flag.isFocused ? 'var(--bg-canvas)' : 'var(--text-secondary)'}
+                          fontSize="10"
+                          fontWeight="500"
+                          className="tabular-nums"
+                        >
+                          {flag.label}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
               </g>
             )}
 
